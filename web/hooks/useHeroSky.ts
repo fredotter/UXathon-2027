@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type RefObject } from "react";
 import { onFrame } from "@/lib/frame";
+import { HERO_SKY_FADE } from "@/lib/images";
 import { cl, ss } from "@/lib/spring";
 
 /** The DOM layers and the ripple shader sample the same cloud positions in photo coordinates. */
@@ -22,7 +23,8 @@ export function useHeroSky(layer: RefObject<HTMLDivElement | null>, enabled: boo
 
   useEffect(() => {
     const host = layer.current;
-    if (!enabled || !host || !CSS.supports("width", "1cqh")) return;
+    if (!enabled || !host || !CSS.supports("width", "1cqh")
+      || !CSS.supports("mask-composite", "intersect") || !CSS.supports("mix-blend-mode", "plus-lighter")) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let cleanup: (() => void) | undefined;
 
@@ -38,8 +40,17 @@ export function useHeroSky(layer: RefObject<HTMLDivElement | null>, enabled: boo
       const clouds = new Image();
       const nextClouds = new Image();
       const stage = document.createElement("div");
+      const sceneLayer = document.createElement("div");
+      const cloudPair = document.createElement("div");
       stage.className = "hero-sky";
       stage.setAttribute("aria-hidden", "true");
+      sceneLayer.className = "hero-sky-scene";
+      cloudPair.className = "hero-cloud-pair";
+      const { edgeStart, edgeEnd, horizonStart, horizonEnd } = HERO_SKY_FADE;
+      sceneLayer.style.setProperty("--edge-start", `${edgeStart * 100}%`);
+      sceneLayer.style.setProperty("--edge-end", `${edgeEnd * 100}%`);
+      sceneLayer.style.setProperty("--horizon-start", `${horizonStart * 100}%`);
+      sceneLayer.style.setProperty("--horizon-end", `${horizonEnd * 100}%`);
       for (const image of [plate, clouds, nextClouds]) image.alt = "";
       clouds.className = nextClouds.className = "clouds";
       const setFrame = () => {
@@ -68,7 +79,9 @@ export function useHeroSky(layer: RefObject<HTMLDivElement | null>, enabled: boo
       void Promise.all([plate.decode(), clouds.decode(), nextClouds.decode()]).then(() => {
         if (cancelled) return;
         stage.style.setProperty("--sky-ratio", String(plate.naturalWidth / plate.naturalHeight));
-        stage.append(plate, clouds, nextClouds);
+        cloudPair.append(clouds, nextClouds);
+        sceneLayer.append(plate, cloudPair);
+        stage.append(sceneLayer);
         sky.current = { plate, clouds, shift: 0, nextShift: -TRAVEL, blend: 0 };
         setFrame();
         // Insert below the ripple canvas if the artwork loads during a tap.

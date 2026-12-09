@@ -19,6 +19,9 @@ export const PHOTO_WIDTHS = {
 
 export type PhotoName = keyof typeof PHOTO_WIDTHS;
 
+/** Fade the moving sky into the original photo at its edges and above the hill. */
+export const HERO_SKY_FADE = { edgeStart: 0.16, edgeEnd: 0.32, horizonStart: 0.54, horizonEnd: 0.65 };
+
 export const srcSet = (name: PhotoName, ext: "avif" | "webp" | "jpg") =>
   PHOTO_WIDTHS[name].map((w) => `/img/opt/${name}-${w}.${ext} ${w}w`).join(", ");
 

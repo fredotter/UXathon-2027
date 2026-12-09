@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 import { SECTIONS } from "@/lib/content";
 import { onFrame } from "@/lib/frame";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { cl } from "@/lib/spring";
+import { cl, NAVIGATION_SPRING, spring } from "@/lib/spring";
 import { scheduler } from "@/lib/scheduler";
 import { onHeroEntrance } from "@/lib/entrance";
 
@@ -36,6 +36,7 @@ export function Nav() {
   const labelRef = useRef<HTMLSpanElement>(null);
   const crumbRef = useRef<HTMLButtonElement>(null);
   const applyRef = useRef<HTMLSpanElement>(null);
+  const applyMotion = useRef({ position: 0, velocity: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string>(FIRST);
@@ -58,9 +59,40 @@ export function Nav() {
     return onFrame(update);
   }, []);
 
-  // entrance, breadcrumb roll and pill width
+  useLayoutEffect(() => {
+    const slot = applyRef.current!;
+    const buttonWidth = (slot.firstElementChild as HTMLElement).offsetWidth;
+    const motion = applyMotion.current;
+    const target = Number(showApply);
+    const draw = (position: number, velocity: number) => {
+      motion.position = position;
+      motion.velocity = velocity;
+      slot.style.width = `${Math.max(0, position) * buttonWidth}px`;
+      slot.style.setProperty("--apply-x", `${(position - 1) * 10}px`);
+      slot.style.setProperty("--apply-opacity", String(cl(position * 1.4)));
+    };
+    const settle = () => {
+      slot.style.removeProperty("width");
+      slot.style.removeProperty("--apply-x");
+      slot.style.removeProperty("--apply-opacity");
+    };
+    if (prefersReducedMotion() || motion.position === target) {
+      draw(target, 0);
+      settle();
+      return;
+    }
+    draw(motion.position, motion.velocity);
+    return spring(motion.position, target, draw, {
+      ...NAVIGATION_SPRING,
+      velocity: motion.velocity,
+      done: settle,
+    });
+  }, [showApply]);
+
+  // Entrance and breadcrumb motion share the same spring as the Apply slot.
   useEffect(() => {
     const nav = navRef.current!,
+      crumb = crumbRef.current!,
       label = labelRef.current!;
     const reduce = prefersReducedMotion();
     const s = scheduler();
@@ -68,16 +100,19 @@ export function Nav() {
       cur: string = FIRST,
       stopW: (() => void) | null = null;
 
-    // the pill springs to its new width
+    // Resize the crumb itself, so it can move alongside the independent Apply slot.
     const resizeTo = (fn: () => void) => {
-      const w0 = nav.getBoundingClientRect().width;
-      fn();
-      nav.style.width = "";
-      const w1 = nav.getBoundingClientRect().width;
-      if (reduce || !ready || Math.abs(w1 - w0) < 1) return;
+      const w0 = crumb.getBoundingClientRect().width;
       stopW?.();
-      nav.style.width = w0 + "px";
-      stopW = s.spring(w0, w1, (x) => (nav.style.width = x + "px"), { k: 320, c: 26, done: () => (nav.style.width = "") });
+      fn();
+      crumb.style.width = "";
+      const w1 = crumb.getBoundingClientRect().width;
+      if (reduce || !ready || Math.abs(w1 - w0) < 1) return;
+      crumb.style.width = w0 + "px";
+      stopW = s.spring(w0, w1, (x) => (crumb.style.width = x + "px"), {
+        ...NAVIGATION_SPRING,
+        done: () => (crumb.style.width = ""),
+      });
     };
 
     // letters roll out upward, the new name rolls in from below
@@ -101,41 +136,35 @@ export function Nav() {
         resizeTo(() => fillLetters(label, name));
         ([...label.children] as HTMLElement[]).forEach((c, i) => {
           c.style.setProperty("--ry", "110%");
-          s.after(i * 22, () => s.spring(110, 0, (v) => c.style.setProperty("--ry", v.toFixed(1) + "%"), { k: 300, c: 20 }));
+          s.after(i * 22, () => s.spring(110, 0, (v) => c.style.setProperty("--ry", v.toFixed(1) + "%"), NAVIGATION_SPRING));
         });
       });
     };
 
     // nav comes in after the hero has started: the pill forms around the items
     const navIn = () => {
+      const draw = (p: number) => {
+        nav.style.setProperty("--nav-opacity", String(cl(p * 1.5)));
+        nav.style.setProperty("--nav-y", `${(p - 1) * 14}px`);
+      };
+      if (!reduce) draw(0);
       nav.classList.remove("pre");
       if (reduce) {
         ready = true;
         return;
       }
-      nav.style.setProperty("--po", "0");
-      s.spring(
-        0,
-        1,
-        (p) => {
-          nav.style.setProperty("--po", cl(p * 1.5).toFixed(3));
-          nav.style.setProperty("--px", (0.55 + 0.45 * p).toFixed(4));
-          nav.style.setProperty("--py", (0.7 + 0.3 * p).toFixed(4));
+      s.spring(0, 1, draw, {
+        ...NAVIGATION_SPRING,
+        done: () => {
+          nav.style.removeProperty("--nav-y");
+          nav.style.removeProperty("--nav-opacity");
+          ready = true;
         },
-        {
-          k: 180,
-          c: 15,
-          done: () => {
-            ["--po", "--px", "--py"].forEach((v) => nav.style.removeProperty(v));
-            ready = true;
-          },
-        },
-      );
+      });
     };
-    // prototype: navIn 500ms after the hero starts, then the pill forms 220ms later
     const offHero = reduce
       ? (navIn(), () => {})
-      : onHeroEntrance((t0) => s.after(Math.max(0, 500 + 220 - (performance.now() - t0)), navIn));
+      : onHeroEntrance((t0) => s.after(Math.max(0, 620 - (performance.now() - t0)), navIn));
 
     const named = [...document.querySelectorAll<HTMLElement>("main section[data-name]")];
     const unsub = onFrame(({ H }) => {
@@ -153,26 +182,19 @@ export function Nav() {
   }, []);
 
   // dropdown: springs open from the crumb
-  const stopMenu = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     const menu = menuRef.current!;
-    stopMenu.current?.();
-    if (!open) {
-      menu.style.transform = "translateX(-50%)";
+    if (!open || prefersReducedMotion()) {
+      menu.style.removeProperty("transform");
+      menu.style.removeProperty("opacity");
       return;
     }
-    if (prefersReducedMotion()) return;
-    const s = scheduler();
-    s.spring(
-      0,
-      1,
-      (p) => {
-        menu.style.opacity = String(cl(p * 1.4));
-        menu.style.transform = `translateX(-50%) translateY(${(1 - p) * -10}px) scale(${0.92 + 0.08 * p})`;
-      },
-      { k: 420, c: 26 },
-    );
-    stopMenu.current = () => s.dispose();
+    const draw = (p: number) => {
+      menu.style.opacity = String(cl(p * 1.4));
+      menu.style.transform = `translateX(-50%) translateY(${(p - 1) * 10}px) scale(${0.94 + 0.06 * p})`;
+    };
+    draw(0);
+    return spring(0, 1, draw, NAVIGATION_SPRING);
   }, [open]);
 
   // close on Escape or a press outside
@@ -217,7 +239,9 @@ export function Nav() {
           <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      {showApply && <span className="nav-apply" ref={applyRef}><ApplyButton /></span>}
+      <span className="nav-apply" ref={applyRef} inert={!showApply}>
+        <span className="nav-apply-inner"><ApplyButton /></span>
+      </span>
       <div className="menu" id="menu" ref={menuRef} hidden={!open}>
         {SECTIONS.map((sec) => (
           <a

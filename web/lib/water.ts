@@ -5,6 +5,7 @@
 // At rest the height is zero everywhere, so the canvas shows the photo exactly as it is.
 
 import type { HeroSky } from "@/hooks/useHeroSky";
+import { HERO_SKY_FADE } from "./images";
 
 const VERT = `#version 300 es
 in vec2 p;
@@ -43,6 +44,7 @@ precision highp float;
 uniform sampler2D water;
 uniform sampler2D photo;
 uniform sampler2D clouds;
+uniform sampler2D originalPhoto;
 uniform bool hasClouds;
 uniform vec3 drift;     // current and next horizontal offsets, then crossfade progress
 uniform vec2 texel;
@@ -62,8 +64,12 @@ void main(){
   if (hasClouds) {
     vec4 first = texture(clouds, photoUV - vec2(drift.x, 0.)) * (1. - drift.z);
     vec4 second = texture(clouds, photoUV - vec2(drift.y, 0.)) * drift.z;
-    c = c * (1. - first.a) + first.rgb;
-    c = c * (1. - second.a) + second.rgb;
+    vec4 cloud = first + second;
+    vec3 movingSky = c * (1. - cloud.a) + cloud.rgb;
+    float edge = min(photoUV.x, 1. - photoUV.x);
+    float sideBlend = clamp((edge - ${HERO_SKY_FADE.edgeStart}) / (${HERO_SKY_FADE.edgeEnd} - ${HERO_SKY_FADE.edgeStart}), 0., 1.);
+    float groundBlend = clamp((${HERO_SKY_FADE.horizonEnd} - photoUV.y) / (${HERO_SKY_FADE.horizonEnd} - ${HERO_SKY_FADE.horizonStart}), 0., 1.);
+    c = mix(texture(originalPhoto, photoUV).rgb, movingSky, sideBlend * groundBlend);
   }
   // light from the upper left: crests facing it brighten a little, the far side darkens less
   float f = dot(g, vec2(-.6, -.8)) * shine;
@@ -140,6 +146,7 @@ export class Water {
   private fbo: WebGLFramebuffer[] = [];
   private photo: WebGLTexture;
   private clouds: WebGLTexture | null;
+  private originalPhoto: WebGLTexture | null;
   private cur = 0;
   private gw: number;
   private gh: number;
@@ -222,6 +229,7 @@ export class Water {
     const plate = sky?.plate ?? img;
     this.photo = photoTexture(gl, plate);
     this.clouds = sky ? photoTexture(gl, sky.clouds, true) : null;
+    this.originalPhoto = sky ? photoTexture(gl, img) : null;
 
     this.step = compile(gl, VERT, STEP);
     this.draw = compile(gl, VERT, DRAW);
@@ -237,6 +245,7 @@ export class Water {
     gl.uniform1i(this.draw.u("water"), 0);
     gl.uniform1i(this.draw.u("photo"), 1);
     gl.uniform1i(this.draw.u("clouds"), this.clouds ? 2 : 1);
+    gl.uniform1i(this.draw.u("originalPhoto"), this.originalPhoto ? 3 : 1);
     gl.uniform1i(this.draw.u("hasClouds"), Number(Boolean(this.clouds)));
     gl.uniform2f(this.draw.u("texel"), 1 / this.gw, 1 / this.gh);
     gl.uniform4f(this.draw.u("cover"), W / dw, H / dh, (-(W - dw) * px) / dw, (-(H - dh) * py) / dh);
@@ -313,9 +322,11 @@ export class Water {
     gl.bindTexture(gl.TEXTURE_2D, this.tex[this.cur]);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.photo);
-    if (this.sky && this.clouds) {
+    if (this.sky && this.clouds && this.originalPhoto) {
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, this.clouds);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, this.originalPhoto);
       gl.uniform3f(this.draw.u("drift"), this.sky.shift, this.sky.nextShift, this.sky.blend);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -5,15 +5,20 @@ export const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** smoothstep */
 export const ss = (t: number) => t * t * (3 - 2 * t);
 
-export type SpringOptions = { k?: number; c?: number; done?: () => void };
+export const NAVIGATION_SPRING = { k: 225, c: 23 };
+
+export type SpringOptions = { k?: number; c?: number; velocity?: number; done?: () => void };
 
 /**
  * Damped spring: overshoots a little and settles, like a real object.
- * Calls `f` with the current value every frame; returns a stop function.
+ * Calls `f` with position and velocity every frame; returns a stop function.
  */
-export function spring(from: number, to: number, f: (x: number) => void, { k = 170, c = 20, done }: SpringOptions = {}) {
+export function spring(
+  from: number, to: number, f: (x: number, velocity: number) => void,
+  { k = 170, c = 20, velocity = 0, done }: SpringOptions = {},
+) {
   let x = from,
-    v = 0,
+    v = velocity,
     t0 = performance.now(),
     dead = false;
   const step = (t: number) => {
@@ -28,11 +33,11 @@ export function spring(from: number, to: number, f: (x: number) => void, { k = 1
       x += v * h;
     }
     if (Math.abs(v) < 0.002 && Math.abs(x - to) < 0.0008) {
-      f(to);
+      f(to, 0);
       done?.();
       return;
     }
-    f(x);
+    f(x, v);
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
