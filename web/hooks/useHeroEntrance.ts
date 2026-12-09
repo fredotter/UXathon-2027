@@ -6,8 +6,9 @@ import { scheduler } from "@/lib/scheduler";
 import { markHeroEntrance } from "@/lib/entrance";
 
 /**
- * Hero entrance: the card slides up blurred and settles, each word of the statement comes
- * into focus in turn, then the judge logo circles spring apart from a stack.
+ * Hero entrance: the card slides up blurred and settles, the statement comes into focus word by
+ * word up to "industry judges", the judges' logos roll out one by one from beside "judges", then
+ * "in 24 hours", then the actions and deadline underneath.
  * The start state is painted by `html.entering` (inline script in layout) before hydration;
  * this hook copies it onto inline styles, drops the class, and runs the springs.
  */
@@ -81,37 +82,51 @@ export function useHeroEntrance(cardRef: RefObject<HTMLElement | null>, stmtRef:
       ),
     );
 
+    // The statement reads in order: "... industry judges", then the judges' company logos roll
+    // out one by one from beside "judges", then "in 24 hours", then everything underneath.
+    const logos = stmt.querySelector(".jl")!;
+    const before = ws.filter((w) => logos.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_PRECEDING);
+    const after = ws.filter((w) => !before.includes(w));
+    const WORD = 40; // between words
+    const LOGO = 140; // between logos
+
     blurIn(pre0, 250);
     blurIn(h1, 350);
-    ws.forEach((w, i) => blurIn(w, 550 + i * 40));
-    blurIn(hact, 650 + ws.length * 40);
-    blurIn(lead, 750 + ws.length * 40);
+    before.forEach((w, i) => blurIn(w, 550 + i * WORD));
 
-    // the logo circles arrive last: stacked together, they slide apart and rise into place
-    const t1 = 550 + ws.length * 40 + 260;
+    // Each logo starts tucked behind "judges" and rolls right into its slot, turning as it goes
+    // (rotation = distance / radius, so it reads as rolling rather than sliding).
+    const tLogos = 550 + before.length * WORD + 160;
+    const SLOT = 1.05; // em between logo centres (1.35em circle + border, overlapped by .5em)
+    const RADIUS = 0.775; // em
     jl.forEach((c, i) =>
-      s.after(t1 + i * 70, () =>
+      s.after(tLogos + i * LOGO, () =>
         s.spring(
           0,
           1,
           (p) => {
-            const q = cl(p);
-            c.style.opacity = cl(p * 1.6).toFixed(3);
-            c.style.transform = `translate(${(-i * (1 - p) * 0.9).toFixed(3)}em,${((1 - p) * 0.5).toFixed(3)}em) scale(${(0.6 + 0.4 * p).toFixed(4)})`;
-            c.style.filter = q < 0.99 ? `blur(${((1 - q) * 4).toFixed(1)}px)` : "";
+            const x = -(i * SLOT + 0.7) * (1 - p);
+            const turn = (x / RADIUS) * (180 / Math.PI);
+            c.style.opacity = cl(p * 2.5).toFixed(3);
+            c.style.transform = `translateX(${x.toFixed(3)}em) rotate(${turn.toFixed(1)}deg)`;
           },
           {
-            k: 170,
-            c: 16,
+            k: 190,
+            c: 19,
             done: () => {
               c.style.transform = "";
               c.style.opacity = "";
-              c.style.filter = "";
             },
           },
         ),
       ),
     );
+
+    const tAfter = tLogos + (jl.length - 1) * LOGO + 260;
+    after.forEach((w, i) => blurIn(w, tAfter + i * WORD));
+    const tBelow = tAfter + after.length * WORD + 120;
+    blurIn(hact, tBelow);
+    blurIn(lead, tBelow + 110);
 
     return () => {
       cancelAnimationFrame(raf);

@@ -22,7 +22,7 @@ h3{font-size:20px;line-height:var(--L);letter-spacing:-.01em}
 .all{grid-column:1/-1}
 .sec{padding:calc(5*var(--L)) 0}
 .chap{grid-column:1/-1;margin-bottom:12px;font-size:14px;color:var(--soft)}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--rs);background:rgba(16,20,14,.72);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);color:#fff;font:500 16px/1 var(--font-geist),sans-serif;text-decoration:none;white-space:nowrap;transition:transform .35s var(--spring)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--rs);background:rgba(250,250,246,.74);border:1px solid rgba(255,255,255,.65);box-shadow:0 2px 12px rgba(20,23,18,.14);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);color:var(--ink);font:500 16px/1 var(--font-geist),sans-serif;text-decoration:none;white-space:nowrap;transition:transform .35s var(--spring)}
 .btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96);transition-duration:.08s}
 .btn i{font-style:normal;transition:transform .35s var(--spring)}.btn:hover i{transform:translateX(4px)}
 .tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;text-decoration:none}
@@ -48,10 +48,21 @@ h3{font-size:20px;line-height:var(--L);letter-spacing:-.01em}
 /* The nav panel, crumb and Apply slot move with the shared navigation spring. */
 nav.top{position:fixed;z-index:40;top:12px;left:50%;transform:translate(-50%,var(--nav-y,0px));opacity:var(--nav-opacity,1);display:flex;align-items:center;gap:2px;padding:6px;white-space:nowrap;isolation:isolate}
 nav.top::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:16px;background:rgba(242,242,236,.86);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(20,23,18,.1)}
+/* page changes: the nav cuts away, then re-forms; nothing here applies at rest */
+nav.top.gone{visibility:hidden;pointer-events:none}
+/* The bar grows by resizing its own box, never by clipping the nav: a clip (or filter, or opacity)
+   on the nav would switch off the bar's backdrop blur, so it would change colour as it formed. */
+nav.top.forming{pointer-events:none}
+nav.top.forming::before{inset:var(--pill-t) var(--pill-l)}
+nav.top.forming>:is(.brand,.sep,.crumb){translate:0 var(--nav-drop);opacity:var(--nav-drop-o)}
+nav.top.forming .nav-apply .btn{scale:var(--nav-chip);opacity:var(--nav-chip-o);transition:none}
 nav.top.pre{--nav-y:-14px;--nav-opacity:0;pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px;font-weight:500;text-decoration:none;white-space:nowrap}
 .brand svg{width:18px;height:18px;transition:opacity .4s}
 nav .brand{height:44px;padding:0 10px;border-radius:10px;font-size:14px}
+/* the nav mark carries two eyes, so it runs a little larger than elsewhere */
+nav .brand .navmark{width:22px;height:22px}
+.navmark .eye{fill:var(--paper)}
 nav .brand:hover{background:rgba(20,23,18,.06)}
 .sep{width:14px;height:14px;color:#9a9e94;flex:none;transition:opacity .4s}
 .crumb{display:flex;flex:none;overflow:hidden;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:10px;font-size:14px;color:var(--soft);transition:background .2s}
@@ -59,7 +70,10 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .crumb svg{width:12px;height:12px;transition:transform .35s var(--spring)}
 .crumb[aria-expanded=true] svg{transform:rotate(180deg)}
 #crumbt{display:inline-flex;overflow:hidden;padding-bottom:2px;margin-bottom:-2px}#crumbt>span{display:inline-block;white-space:pre;transform:translateY(var(--ry,0))}
-nav .btn{min-height:44px;padding:0 18px;margin-left:4px;transition:transform .35s var(--spring),opacity .4s}
+/* In the nav, Apply is a chip of the bar (as in the reference's white chips): the crumb's height,
+   radius and type size, near-solid white so it stands off the frosted bar without going dark. */
+nav .btn{min-height:44px;padding:0 14px;margin-left:2px;gap:8px;border:0;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(20,23,18,.1),0 0 0 1px rgba(20,23,18,.06);-webkit-backdrop-filter:none;backdrop-filter:none;font-size:14px;transition:background .2s,transform .35s var(--spring),opacity .4s}
+nav .btn:hover{background:#f7f7f2}
 .nav-apply{display:flex;flex:none;width:0;overflow:clip;overflow-clip-margin:4px}
 .nav-apply:not([inert]){width:max-content}
 .nav-apply:focus-within{overflow:visible}
@@ -203,13 +217,12 @@ footer .frow p{color:var(--soft)}
 .pblur i:nth-child(2){-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);-webkit-mask-image:linear-gradient(transparent 25%,#000 45%,#000 60%,transparent 75%);mask-image:linear-gradient(transparent 25%,#000 45%,#000 60%,transparent 75%)}
 .pblur i:nth-child(3){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(transparent 45%,#000 65%,#000 80%,transparent 95%);mask-image:linear-gradient(transparent 45%,#000 65%,#000 80%,transparent 95%)}
 .pblur i:nth-child(4){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent 70%,#000 100%);mask-image:linear-gradient(transparent 70%,#000 100%)}
-/* Let the moving card clear the frost against a light canvas. */
-#transition-paper,#veil{position:fixed;inset:0;opacity:0;pointer-events:none}
-#transition-paper{z-index:35;background:var(--paper)}
-#veil{z-index:38;background:color-mix(in srgb,var(--paper) 58%,transparent);visibility:hidden}
-#veil[data-active]{visibility:visible;-webkit-backdrop-filter:blur(14px) saturate(.88);backdrop-filter:blur(14px) saturate(.88)}
-#veil::after{content:"";position:absolute;inset:0;background:var(--paper);opacity:var(--veil-paper,0)}
+/* Page change, as in the reference: the page cuts to one solid colour, and the destination's card
+   slides up over it exactly as it looks at rest (no blur, no tint, nothing hiding its photo). */
+#veil{position:fixed;inset:0;z-index:35;background:var(--bg);opacity:0;pointer-events:none;visibility:hidden}
+#veil[data-active]{visibility:visible}
 .rising{position:relative;z-index:36!important}
+.rising .dim{visibility:hidden}
 /* altitude rail */
 .rail{position:fixed;z-index:30;top:0;bottom:0;right:12px;width:1px;background:#fff;mix-blend-mode:difference;opacity:.5;pointer-events:none;transition:opacity .6s}
 .mark{position:fixed;z-index:30;right:12px;top:0;display:flex;align-items:center;gap:8px;color:#fff;mix-blend-mode:difference;pointer-events:none;will-change:transform;transition:opacity .6s}

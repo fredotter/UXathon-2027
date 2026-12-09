@@ -1,9 +1,9 @@
 "use client";
 import { memo, useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { ApplyButton } from "./ApplyButton";
-import { Logo } from "./Logo";
+import { NavLogo } from "./NavLogo";
 import { SECTIONS } from "@/lib/content";
-import { onFrame } from "@/lib/frame";
+import { box, onFrame } from "@/lib/frame";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cl, NAVIGATION_SPRING, spring } from "@/lib/spring";
 import { scheduler } from "@/lib/scheduler";
@@ -46,8 +46,10 @@ export function Nav() {
     const hero = document.getElementById("top");
     if (!hero) return;
     let pastHero = false;
-    const update = () => {
-      const next = hero.getBoundingClientRect().bottom <= 0;
+    const update = ({ moved, y }: { moved: boolean; y: number }) => {
+      if (!moved) return;
+      const b = box(hero);
+      const next = b.top + b.height - y <= 0;
       if (next === pastHero) return;
       pastHero = next;
       if (!next && applyRef.current?.contains(document.activeElement)) {
@@ -55,7 +57,7 @@ export function Nav() {
       }
       setShowApply(next);
     };
-    update();
+    update({ moved: true, y: scrollY });
     return onFrame(update);
   }, []);
 
@@ -166,15 +168,79 @@ export function Nav() {
       ? (navIn(), () => {})
       : onHeroEntrance((t0) => s.after(Math.max(0, 620 - (performance.now() - t0)), navIn));
 
+    // Page changes, as in the reference: the nav cuts away with the old page, then re-forms in
+    // three overlapping beats once the new page has settled:
+    //   1. the bar opens out of a thin strip (60% wide) to full height and width,
+    //   2. the left group (logo, crumb) drops in from above as it fades in,
+    //   3. the Apply chip pops in from its centre with a little overshoot.
+    // The bar keeps its frosted colour throughout (see globals.css). Styles exist only while
+    // `.forming` is on; at rest nothing is added to the nav.
+    let hidden = false,
+      forming: ReturnType<typeof scheduler> | null = null;
+    const FORM_VARS = ["--pill-t", "--pill-l", "--nav-drop", "--nav-drop-o", "--nav-chip", "--nav-chip-o"];
+    const pill = (p: number) => {
+      nav.style.setProperty("--pill-t", `${(Math.max(0, 1 - (0.14 + 0.86 * p)) * 50).toFixed(2)}%`);
+      nav.style.setProperty("--pill-l", `${(Math.max(0, 1 - (0.6 + 0.4 * p)) * 50).toFixed(2)}%`);
+    };
+    const drop = (q: number) => {
+      nav.style.setProperty("--nav-drop", `${((1 - q) * -12).toFixed(2)}px`);
+      nav.style.setProperty("--nav-drop-o", cl(q * 1.6).toFixed(3));
+    };
+    const chip = (c: number) => {
+      nav.style.setProperty("--nav-chip", Math.max(0, c).toFixed(4));
+      nav.style.setProperty("--nav-chip-o", cl((c - 0.25) * 3).toFixed(3));
+    };
+    const stopForming = () => {
+      forming?.dispose();
+      forming = null;
+      nav.classList.remove("forming");
+      FORM_VARS.forEach((k) => nav.style.removeProperty(k));
+    };
+    const hideNav = () => {
+      if (reduce || !ready || hidden) return;
+      stopForming();
+      setOpen(false);
+      hidden = true;
+      nav.classList.add("gone"); // a cut, like the reference: no shrink, no fade
+    };
+    const showNav = () => {
+      if (!hidden) return;
+      hidden = false;
+      stopForming();
+      nav.classList.remove("gone");
+      if (reduce) return;
+      const f = scheduler();
+      forming = f;
+      pill(0);
+      drop(0);
+      chip(0);
+      nav.classList.add("forming");
+      let left = 3;
+      const finish = () => --left === 0 && stopForming();
+      f.spring(0, 1, pill, { k: 260, c: 26, done: finish });
+      f.after(120, () => f.spring(0, 1, drop, { k: 300, c: 26, done: finish }));
+      // the chip pops quickly from a small seed, like the reference's icons
+      f.after(190, () => f.spring(0.25, 1, chip, { k: 520, c: 27, done: finish }));
+    };
+    addEventListener("nav:hide", hideNav);
+    addEventListener("nav:show", showNav);
+
     const named = [...document.querySelectorAll<HTMLElement>("main section[data-name]")];
-    const unsub = onFrame(({ H }) => {
+    let wasReady = false;
+    const unsub = onFrame(({ H, y, moved }) => {
       if (!ready) return;
+      if (!moved && wasReady) return;
+      wasReady = true;
       let nm: string = FIRST;
-      for (const sec of named) if (sec.getBoundingClientRect().top < H * 0.4) nm = sec.dataset.name!;
+      for (const sec of named) if (box(sec).top - y < H * 0.4) nm = sec.dataset.name!;
       setCrumb(nm);
     });
 
     return () => {
+      removeEventListener("nav:hide", hideNav);
+      removeEventListener("nav:show", showNav);
+      stopForming();
+      nav.classList.remove("gone");
       offHero();
       unsub();
       s.dispose();
@@ -220,7 +286,7 @@ export function Nav() {
   return (
     <nav className="top pre" id="nav" aria-label="Main" ref={navRef}>
       <a className="brand" href="#top" aria-label="UX Hub, back to top">
-        <Logo />
+        <NavLogo />
       </a>
       <svg className="sep" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

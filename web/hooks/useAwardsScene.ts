@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, type RefObject } from "react";
-import { onFrame } from "@/lib/frame";
+import { box, onFrame } from "@/lib/frame";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cl, lerp, ss } from "@/lib/spring";
 
@@ -33,12 +33,21 @@ export function useAwardsScene(section: RefObject<HTMLElement | null>) {
     if (reduce) pauseSmil(true);
 
     let stPrev = 0,
-      tilt = 0;
-    const unsub = onFrame(({ sy, H, W, dt }) => {
-      if (!(sy + H > sec.offsetTop && sy < sec.offsetTop + sec.offsetHeight)) return;
-      const run = sec.offsetHeight - 2 * H,
-        ap = cl((sy - sec.offsetTop) / run),
-        span = Math.max(0, track.scrollWidth - W);
+      tilt = 0,
+      trackW = 0,
+      trackFor = "";
+    const unsub = onFrame(({ sy, H, W, dt, moved }) => {
+      // still page and the cards have swung back upright: nothing to update
+      if (!moved && Math.abs(tilt) < 0.005) return;
+      const b = box(sec);
+      if (!(sy + H > b.top && sy < b.top + b.height)) return;
+      if (trackFor !== `${W}x${H}`) {
+        trackFor = `${W}x${H}`; // card widths depend only on the viewport
+        trackW = track.scrollWidth;
+      }
+      const run = b.height - 2 * H,
+        ap = cl((sy - b.top) / run),
+        span = Math.max(0, trackW - W);
       const seg = ap * 4,
         si = Math.min(3, Math.floor(seg)),
         st = reduce ? seg : si + ss(cl((seg - si - 0.3) / 0.4));
@@ -51,7 +60,7 @@ export function useAwardsScene(section: RefObject<HTMLElement | null>) {
       tilt = lerp(tilt, reduce ? 0 : cl(vel * -5, -7, 7), 0.12);
       cards.forEach((c) => (c.style.transform = `rotate(${tilt.toFixed(2)}deg)`));
       // the sign-up card slides over the summit; the summit steps back and darkens underneath
-      const cp = reduce ? 0 : cl((sy - sec.offsetTop - run) / H);
+      const cp = reduce ? 0 : cl((sy - b.top - run) / H);
       stage.style.transform = cp > 0 ? `scale(${(1 - 0.08 * cp).toFixed(4)})` : "";
       dim.style.opacity = (cp * 0.6).toFixed(3);
     });

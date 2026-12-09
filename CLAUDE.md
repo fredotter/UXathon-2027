@@ -16,7 +16,7 @@
 - **Phone first.** Most visitors are on phones.
 - **Swiss grid.** Base unit L = 24px. Columns 4 / 6 / 12 at <720 / 720 / 1100px. Vertical spacing in whole multiples of L.
 - **Shape.** Everything is rounded: cards 16px, inner elements and buttons 12px. No pill shapes anywhere.
-- **One style per component.** Every Apply button is identical: dark glass `rgba(16,20,14,.72)` + backdrop blur + 1px light border, white Geist 500 16px, 12px radius, label "Apply now →". One glass style for cards.
+- **One style per component.** Every Apply button is identical: light frosted glass `rgba(250,250,246,.74)` + backdrop blur + 1px white border + soft shadow, dark (ink) Geist 500 16px, 12px radius, label "Apply now →". No dark or black Apply buttons. The one exception is the nav's Apply, which is a chip of the bar like the reference's white chips: same label, near-solid white with dark text, and the crumb's 44px height, 10px radius and 14px type. One glass style for cards.
 - **Type.** Geist only (Geist Mono for small figures). Sentence case. No all-caps letter-spaced labels. No number tags like 01/04.
 - **Copy.** One direct sentence per idea, and the reader always knows the next step. No "x. y. z." fragments. Fewer words, more visual. Never invent facts (dates, venue, team size, pitch length, audience).
 - **No** dot separators, striped dividers, click or hover pop-ups, or preview/intro screens.
@@ -27,7 +27,7 @@
 
 - **Hero entrance:** the card slides up blurred and settles, words come into focus one by one, the judge logo circles start stacked and spring apart, then the nav rolls in.
 - **Nav:** logo + breadcrumb of the current section (letters roll when it changes) + dropdown menu + Apply. The pill springs to its new width.
-- **In-page links:** a page-change transition. A veil fades in, the target section pushes up from below, blurred, with a spring.
+- **In-page links:** a page-change transition. The old page and the nav cut to one solid page colour (no blur, no tint). The target section's card slides up from below with a spring, exactly as it looks at rest (its photo is never hidden or faded), then the cover lifts. The nav re-forms last: the bar opens out of a thin strip, the logo and crumb drop in from above, and the Apply chip pops in.
 - **Cards entering view** spring up into place.
 - **Day card** scales from .86 to 1 as it scrolls in.
 - **Altitude rail** (right edge) shows only while scrolling and hides 450ms after scrolling stops.

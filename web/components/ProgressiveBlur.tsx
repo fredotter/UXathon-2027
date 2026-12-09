@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { onFrame } from "@/lib/frame";
+import { box, onFrame } from "@/lib/frame";
 
 /**
  * Fixed 4-layer blur at the bottom edge. It steps aside for the hero photograph,
@@ -14,12 +14,17 @@ export function ProgressiveBlur() {
     const footer = document.querySelector("footer")!;
     const stages = ["#mentors .st", "#awards .st"].map((s) => document.querySelector<HTMLElement>(s)!);
     let off = false;
-    return onFrame(({ H }) => {
+    return onFrame(({ H, y, moved }) => {
+      if (!moved) return;
       const bh = el.offsetHeight;
-      const heroBottom = hero?.getBoundingClientRect().bottom ?? 0;
-      let next = heroBottom > H - bh || footer.getBoundingClientRect().top < H;
+      const hb = hero ? box(hero) : null;
+      const fb = box(footer);
+      let next = (hb ? hb.top + hb.height - y : 0) > H - bh || fb.top - y < H;
       if (!next)
         for (const st of stages) {
+          // stages are sticky, so measure them live, but only when their scene is on screen
+          const sec = box(st.parentElement!);
+          if (sec.top - y > H || sec.top + sec.height - y < 0) continue;
           const r = st.getBoundingClientRect();
           if (r.top < H - bh && r.bottom > H - bh && r.bottom < H + bh * 1.5) {
             next = true;

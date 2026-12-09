@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { onFrame } from "@/lib/frame";
+import { box, onFrame } from "@/lib/frame";
 import { cl, lerp, ss } from "@/lib/spring";
 
 /**
@@ -28,9 +28,15 @@ export function AltitudeRail() {
     };
     addEventListener("scroll", onScroll, { passive: true });
 
-    const unsub = onFrame(({ sy, H }) => {
+    let shownAlt = "",
+      shownPlace = "";
+    const unsub = onFrame(({ sy, H, moved }) => {
+      if (!moved) return;
       const c = sy + H * 0.5,
-        mids = secs.map((s) => s.offsetTop + s.offsetHeight / 2);
+        mids = secs.map((s) => {
+          const b = box(s);
+          return b.top + b.height / 2;
+        });
       let a = 0,
         b = 0,
         t = 0;
@@ -44,8 +50,11 @@ export function AltitudeRail() {
             break;
           }
       const alt = Math.round(lerp(+secs[a].dataset.alt!, +secs[b].dataset.alt!, t) / 10) * 10;
-      altEl.textContent = alt.toLocaleString("en-US") + " m";
-      placeEl.textContent = (t > 0.5 ? secs[b] : secs[a]).dataset.place!;
+      // text changes force a re-layout, so only write when it actually changes
+      const altText = alt.toLocaleString("en-US") + " m";
+      if (altText !== shownAlt) altEl.textContent = shownAlt = altText;
+      const place = (t > 0.5 ? secs[b] : secs[a]).dataset.place!;
+      if (place !== shownPlace) placeEl.textContent = shownPlace = place;
       const doc = document.documentElement.scrollHeight - H;
       mark.style.transform = `translateY(${(cl(sy / doc) * (H - 192) + 96).toFixed(1)}px) translateY(-50%)`;
     });

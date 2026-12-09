@@ -1,0 +1,5 @@
+# Local build output and dependencies; Vercel installs and builds from web/ itself.
+web/node_modules
+web/.next
+web/out
+web/.vercel

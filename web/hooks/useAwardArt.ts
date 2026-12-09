@@ -84,31 +84,59 @@ function peakArt(g: SVGGElement, paper: string) {
 }
 
 /**
- * Draws the two live award arts. They advance only while the awards section is on screen
- * (it carries the `live` class) and never with reduced motion.
+ * Draws the two live award arts. Each advances only while its own card is on screen (the cards
+ * step sideways, so usually only one is), never with reduced motion, and at a rate matched to
+ * how fast it moves: the mesh turns 4.5° a second, so 20 redraws a second look the same as 60
+ * and cost a third; the sun's lines travel faster, so they get 30. With neither card visible
+ * the loop stops entirely.
  */
 export function useAwardArt(section: RefObject<HTMLElement | null>, meshPaper: string) {
   useEffect(() => {
     const sec = section.current!;
-    const reduce = prefersReducedMotion();
-    const paint = [
-      peakArt(sec.querySelector<SVGGElement>(".a-o .mesh")!, meshPaper),
-      sunArt(sec.querySelector<SVGGElement>(".a-v .sun")!),
-    ];
-    paint.forEach((f) => f(0));
+    if (prefersReducedMotion()) {
+      peakArt(sec.querySelector<SVGGElement>(".a-o .mesh")!, meshPaper)(0);
+      sunArt(sec.querySelector<SVGGElement>(".a-v .sun")!)(0);
+      return;
+    }
+    const arts = [
+      { card: sec.querySelector<HTMLElement>(".a-o")!, paint: peakArt(sec.querySelector<SVGGElement>(".a-o .mesh")!, meshPaper), every: 1 / 20 },
+      { card: sec.querySelector<HTMLElement>(".a-v")!, paint: sunArt(sec.querySelector<SVGGElement>(".a-v .sun")!), every: 1 / 30 },
+    ].map((a) => ({ ...a, visible: false, due: 0 }));
+    arts.forEach((a) => a.paint(0));
+
     let t = 0,
       last = 0,
       raf = 0;
     const loop = (now: number) => {
+      raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
-      if (!reduce && sec.classList.contains("live")) {
-        t += dt;
-        paint.forEach((f) => f(t));
+      t += dt;
+      let any = false;
+      for (const a of arts) {
+        if (!a.visible) continue;
+        any = true;
+        if (t >= a.due) {
+          a.due = t + a.every;
+          a.paint(t);
+        }
       }
-      raf = requestAnimationFrame(loop);
+      if (any) raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const a = arts.find((x) => x.card === e.target);
+        if (a) a.visible = e.isIntersecting;
+      }
+      if (!raf && arts.some((a) => a.visible)) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    });
+    arts.forEach((a) => io.observe(a.card));
+    return () => {
+      io.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [section, meshPaper]);
 }

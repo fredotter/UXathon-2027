@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, type RefObject } from "react";
-import { onFrame } from "@/lib/frame";
+import { box, onFrame } from "@/lib/frame";
 import { cl, ss } from "@/lib/spring";
 
 export type TrailPoint = { x: number; y: number; z: number };
@@ -38,9 +38,12 @@ export function useMentorTrail(refs: Refs, points: TrailPoint[], roles: string[]
       count = refs.count.current!,
       role = refs.role.current!,
       bar = refs.progress.current!;
-    return onFrame(({ sy, H, W }) => {
-      if (!(sy + H > sec.offsetTop && sy < sec.offsetTop + sec.offsetHeight)) return;
-      const mp = cl((sy - sec.offsetTop) / (sec.offsetHeight - H)),
+    let shownBest = -1;
+    return onFrame(({ sy, H, W, moved }) => {
+      if (!moved) return;
+      const b = box(sec);
+      if (!(sy + H > b.top && sy < b.top + b.height)) return;
+      const mp = cl((sy - b.top) / (b.height - H)),
         cm = mp * (points.length - 1) * TRAIL_GAP + 200,
         out = 1 - ss(cl((mp - 0.86) / 0.12));
       let best = 0,
@@ -52,15 +55,21 @@ export function useMentorTrail(refs: Refs, points: TrailPoint[], roles: string[]
           gone = z > 620;
         el.style.transform = `translate3d(${(m.x * W).toFixed(0)}px,${(m.y * H).toFixed(0)}px,${z.toFixed(0)}px)`;
         el.style.opacity = gone ? "0" : ((1 - cl((z - 320) / 300)) * (1 - cl((-z - 3400) / 800)) * out).toFixed(3);
-        el.style.filter = far > 0.02 ? `blur(${(far * 5).toFixed(1)}px) brightness(${(1 - far * 0.45).toFixed(2)})` : "none";
+        // Depth blur in quarter-pixel steps: every change re-blurs the portrait, so tiny
+        // per-frame differences are skipped (the style string stays identical).
+        const blur = Math.round(far * 5 * 4) / 4;
+        el.style.filter = blur > 0 ? `blur(${blur}px) brightness(${(1 - far * 0.45).toFixed(2)})` : "none";
         const d = Math.abs(z - 120);
         if (d < bd && !gone) {
           bd = d;
           best = i;
         }
       });
-      count.textContent = `${best + 1} of ${points.length}`;
-      role.textContent = roles[best];
+      if (best !== shownBest) {
+        shownBest = best;
+        count.textContent = `${best + 1} of ${points.length}`;
+        role.textContent = roles[best];
+      }
       bar.style.transform = `scaleX(${mp.toFixed(3)})`;
     });
   }, [refs, points, roles]);
