@@ -76,7 +76,7 @@ nav .btn{min-height:44px;padding:0 18px;margin-left:4px;transition:transform .35
 .hin h1{margin-top:8px;font-size:21vw;line-height:.9;letter-spacing:-.06em;font-weight:500}
 .hin h1 span{display:block}
 .hin .stmt{text-wrap:balance;margin-top:var(--L);max-width:22em;font-size:20px;line-height:28px;letter-spacing:-.015em;color:#23271f}
-.hin .lead{text-wrap:balance;margin-top:16px;font-size:14px;line-height:20px;color:#2f342b}
+.hin .lead{text-wrap:balance;max-width:100%;margin-top:16px;padding:6px 10px;border-radius:8px;background:rgba(46,50,36,.78);color:#dedcca;font-size:.9375rem;font-weight:500;line-height:1.4}
 .hin .hact{justify-content:center}
 .w8{display:inline-block;white-space:pre}
 .nb{white-space:nowrap}
@@ -87,6 +87,14 @@ nav .btn{min-height:44px;padding:0 18px;margin-left:4px;transition:transform .35
 .hact{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:var(--L)}
 
 .hact span{font-size:14px;opacity:.85}
+@media(max-width:480px){.hin .lead{max-width:min(100%,15rem)}}
+@media(max-width:480px) and (max-height:680px){
+ .hcard{height:auto}
+ .hin{padding-top:24px;padding-bottom:12px}
+ .hin .stmt{margin-top:16px;font-size:18px;line-height:24px}
+ .hin .hact{margin-top:20px;row-gap:6px}
+ .hin .lead{margin-top:10px}
+}
 /* the day: glass cards on the forest card, like a team-principles board */
 .day{padding:calc(4*var(--L)) 0;margin-top:var(--L);transform-origin:50% 0;will-change:transform}
 .day::after{content:"";position:absolute;inset:0;background:rgba(10,16,10,.32);pointer-events:none}

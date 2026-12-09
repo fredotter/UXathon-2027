@@ -4,7 +4,7 @@
 /** PLACEHOLDER: the real Apply URL is still to come. Every Apply button reads it from here. */
 export const APPLY_URL = "#apply";
 
-export const DEADLINE = "Applications close Dec 26, 2026 at 11:59 PM PT.";
+export const DEADLINE = "Applications close Dec\u00a026,\u00a02026 at 11:59\u00a0PM\u00a0PT.";
 
 /** Sections in page order; drives the nav menu, the breadcrumb and the altitude rail. */
 export const SECTIONS = [
