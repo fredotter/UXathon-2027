@@ -12,8 +12,8 @@ export type HeroSky = {
   blend: number;
 };
 
-const CYCLE = 40;
-const TRAVEL = 0.036;
+const CYCLE = 24;
+const TRAVEL = 0.096;
 const IMAGE_DIR = "/img/motion";
 
 export function useHeroSky(layer: RefObject<HTMLDivElement | null>, enabled: boolean) {
