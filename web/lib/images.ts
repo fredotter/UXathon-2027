@@ -1,0 +1,28 @@
+// Responsive variants built by scripts/optimize-images.mjs (keep widths in sync).
+export const PHOTO_WIDTHS = {
+  sky: [828, 1280, 1920, 2400],
+  forest: [640, 1125],
+  ridge: [640, 1125],
+  glacier: [640, 1125],
+  summit: [640, 1125],
+  trail: [640, 1125],
+  p1: [320, 640],
+  p2: [320, 640],
+  p3: [320, 640],
+  p4: [320, 640],
+  p5: [320, 640],
+  p6: [320, 640],
+  p7: [320, 640],
+  p8: [320, 640],
+  p9: [320, 640],
+} as const;
+
+export type PhotoName = keyof typeof PHOTO_WIDTHS;
+
+export const srcSet = (name: PhotoName, ext: "avif" | "webp" | "jpg") =>
+  PHOTO_WIDTHS[name].map((w) => `/img/opt/${name}-${w}.${ext} ${w}w`).join(", ");
+
+export const fallbackSrc = (name: PhotoName) => {
+  const ws = PHOTO_WIDTHS[name];
+  return `/img/opt/${name}-${ws[ws.length - 1]}.jpg`;
+};
