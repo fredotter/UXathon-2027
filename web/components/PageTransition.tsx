@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { snapScroll } from "@/lib/frame";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { cl, NAVIGATION_SPRING } from "@/lib/spring";
+import { cl, NAVIGATION_SPRING, ss } from "@/lib/spring";
 import { scheduler } from "@/lib/scheduler";
 
 /**
@@ -11,18 +11,27 @@ import { scheduler } from "@/lib/scheduler";
  */
 export function PageTransition() {
   const veilRef = useRef<HTMLDivElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const veil = veilRef.current!;
+    const backdrop = paperRef.current!;
     let motion: ReturnType<typeof scheduler> | undefined;
     let rising: HTMLElement | undefined;
+    const paintVeil = (coverage: number) => {
+      const opacity = cl(coverage);
+      const paper = ss(cl((opacity - 0.24) / 0.72));
+      veil.style.opacity = String(opacity);
+      veil.style.setProperty("--veil-paper", String(paper));
+      veil.toggleAttribute("data-active", opacity > 0);
+    };
     const cancel = () => {
       motion?.dispose();
       motion = undefined;
+      backdrop.style.opacity = "0";
       if (rising) {
         rising.classList.remove("rising");
         rising.style.removeProperty("translate");
-        rising.style.removeProperty("--arrival-image");
         rising = undefined;
       }
     };
@@ -51,7 +60,7 @@ export function PageTransition() {
       };
       const initialY = destination();
       if (prefersReducedMotion() || Math.abs(initialY - scrollY) < 1) {
-        veil.style.opacity = "0";
+        paintVeil(0);
         land(initialY);
         return;
       }
@@ -59,7 +68,7 @@ export function PageTransition() {
       const sequence = scheduler();
       motion = sequence;
       const stopCover = sequence.spring(coverStart, 1, (opacity) => {
-        veil.style.opacity = String(cl(opacity));
+        paintVeil(opacity);
         if (opacity < 0.98) return;
         stopCover();
         const y = destination();
@@ -70,8 +79,9 @@ export function PageTransition() {
         tgt.classList.add("rising");
         const reveal = (progress: number) => {
           tgt.style.translate = `0 ${(1 - progress) * travel}px`;
-          veil.style.opacity = String(cl(1 - progress * 1.35));
-          if (id === "awards") tgt.style.setProperty("--arrival-image", String(cl((progress - 0.16) / 0.84)));
+          paintVeil(1 - progress * 1.13);
+          // Hold the light canvas behind the moving card until it is close to rest.
+          backdrop.style.opacity = String(1 - ss(cl((progress - 0.76) / 0.24)));
         };
         reveal(0);
         // Individual translate composes with the section's own scroll transforms.
@@ -95,9 +105,14 @@ export function PageTransition() {
     return () => {
       document.removeEventListener("click", onClick);
       cancel();
-      veil.style.opacity = "0";
+      paintVeil(0);
     };
   }, []);
 
-  return <div id="veil" ref={veilRef} aria-hidden="true" />;
+  return (
+    <>
+      <div id="transition-paper" ref={paperRef} aria-hidden="true" />
+      <div id="veil" ref={veilRef} aria-hidden="true" />
+    </>
+  );
 }

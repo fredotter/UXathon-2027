@@ -152,7 +152,6 @@ nav .btn{min-height:44px;padding:0 18px;margin-left:4px;transition:transform .35
 /* summit: one glass award card at a time, sliding along the ridge */
 .awards{height:560svh;background:transparent;clip-path:none;overflow:visible}
 .awards .st{position:sticky;top:0;height:100svh;overflow:hidden;border-radius:var(--r);background:var(--paper);transform-origin:50% 30%;will-change:transform}
-.awards.rising .st::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--paper);opacity:calc(1 - var(--arrival-image,0))}
 .ridge{position:absolute;inset:0;will-change:transform}
 .shade{position:absolute;inset:0;background:linear-gradient(rgba(20,16,30,.35),rgba(20,16,30,0) 40%,rgba(20,16,30,.35))}
 .awards:not(.photo-ready) .shade{visibility:hidden}
@@ -204,7 +203,12 @@ footer .frow p{color:var(--soft)}
 .pblur i:nth-child(2){-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);-webkit-mask-image:linear-gradient(transparent 25%,#000 45%,#000 60%,transparent 75%);mask-image:linear-gradient(transparent 25%,#000 45%,#000 60%,transparent 75%)}
 .pblur i:nth-child(3){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(transparent 45%,#000 65%,#000 80%,transparent 95%);mask-image:linear-gradient(transparent 45%,#000 65%,#000 80%,transparent 95%)}
 .pblur i:nth-child(4){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent 70%,#000 100%);mask-image:linear-gradient(transparent 70%,#000 100%)}
-#veil{position:fixed;inset:0;z-index:35;background:var(--bg);opacity:0;pointer-events:none}
+/* Let the moving card clear the frost against a light canvas. */
+#transition-paper,#veil{position:fixed;inset:0;opacity:0;pointer-events:none}
+#transition-paper{z-index:35;background:var(--paper)}
+#veil{z-index:38;background:color-mix(in srgb,var(--paper) 58%,transparent);visibility:hidden}
+#veil[data-active]{visibility:visible;-webkit-backdrop-filter:blur(14px) saturate(.88);backdrop-filter:blur(14px) saturate(.88)}
+#veil::after{content:"";position:absolute;inset:0;background:var(--paper);opacity:var(--veil-paper,0)}
 .rising{position:relative;z-index:36!important}
 /* altitude rail */
 .rail{position:fixed;z-index:30;top:0;bottom:0;right:12px;width:1px;background:#fff;mix-blend-mode:difference;opacity:.5;pointer-events:none;transition:opacity .6s}
