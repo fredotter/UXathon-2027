@@ -10,7 +10,7 @@ const out = path.join(root, "public/img/opt");
 
 // keep in sync with lib/images.ts
 const sets = {
-  sky: { file: "sky.jpg", widths: [828, 1280, 1920, 2400] },
+  sky: { file: "sky-clean.webp", widths: [828, 1280, 1920, 2400] },
   forest: { file: "forest.jpg", widths: [640, 1125] },
   ridge: { file: "ridge.jpg", widths: [640, 1125] },
   glacier: { file: "glacier.jpg", widths: [640, 1125] },

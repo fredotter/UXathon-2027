@@ -31,6 +31,7 @@ export function Hero() {
           photo: "sky",
           alt: "A grassy hill under a blue sky with white clouds",
           position: "center bottom",
+          sizes: "max(100vw, 1100px, calc(183svh - 150px))",
           parallax: 0.05,
           priority: true,
           ripple: true,

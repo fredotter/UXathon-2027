@@ -14,6 +14,7 @@ export type HeroSky = {
 
 const CYCLE = 24;
 const TRAVEL = 0.096;
+const SKY_ASPECT = 2400 / 1375;
 const IMAGE_DIR = "/img/motion";
 
 export function useHeroSky(layer: RefObject<HTMLDivElement | null>, enabled: boolean) {
@@ -58,7 +59,10 @@ export function useHeroSky(layer: RefObject<HTMLDivElement | null>, enabled: boo
       });
       observer.observe(host);
 
-      const variant = host.clientWidth > 1450 ? 2400 : 1440;
+      // Cover-cropping a landscape photo on a tall phone still renders it wide.
+      const displayWidth = Math.max(host.clientWidth, host.clientHeight * SKY_ASPECT);
+      const targetWidth = displayWidth * Math.max(1.25, window.devicePixelRatio);
+      const variant = targetWidth > 1440 ? 2400 : 1440;
       plate.src = `${IMAGE_DIR}/sky-plate-${variant}.webp`;
       nextClouds.src = clouds.src = `${IMAGE_DIR}/sky-clouds-${variant}.webp`;
       void Promise.all([plate.decode(), clouds.decode(), nextClouds.decode()]).then(() => {

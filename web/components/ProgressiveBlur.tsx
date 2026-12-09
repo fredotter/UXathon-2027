@@ -3,19 +3,21 @@ import { useEffect, useRef } from "react";
 import { onFrame } from "@/lib/frame";
 
 /**
- * Fixed 4-layer blur at the bottom edge. It steps aside whenever a pinned scene's caption
- * or progress bar, or the footer, reaches the bottom edge, so text is never blurred.
+ * Fixed 4-layer blur at the bottom edge. It steps aside for the hero photograph,
+ * pinned scenes' captions and progress bars, and the footer.
  */
 export function ProgressiveBlur() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    const hero = document.getElementById("hcard");
     const footer = document.querySelector("footer")!;
     const stages = ["#mentors .st", "#awards .st"].map((s) => document.querySelector<HTMLElement>(s)!);
     let off = false;
     return onFrame(({ H }) => {
       const bh = el.offsetHeight;
-      let next = footer.getBoundingClientRect().top < H;
+      const heroBottom = hero?.getBoundingClientRect().bottom ?? 0;
+      let next = heroBottom > H - bh || footer.getBoundingClientRect().top < H;
       if (!next)
         for (const st of stages) {
           const r = st.getBoundingClientRect();
