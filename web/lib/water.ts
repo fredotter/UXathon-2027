@@ -4,6 +4,8 @@
 // photo by the height gradient and adds a very soft highlight on the crests.
 // At rest the height is zero everywhere, so the canvas shows the photo exactly as it is.
 
+import type { HeroSky } from "@/hooks/useHeroSky";
+
 const VERT = `#version 300 es
 in vec2 p;
 out vec2 uv;
@@ -40,6 +42,9 @@ const DRAW = `#version 300 es
 precision highp float;
 uniform sampler2D water;
 uniform sampler2D photo;
+uniform sampler2D clouds;
+uniform bool hasClouds;
+uniform vec3 drift;     // current and next horizontal offsets, then crossfade progress
 uniform vec2 texel;
 uniform vec4 cover;     // box uv -> photo uv: uv * cover.xy + cover.zw (object-fit: cover)
 uniform vec2 refract;   // refraction strength in box uv per unit of slope
@@ -52,7 +57,14 @@ void main(){
   vec2 g = vec2(r - l, b - t);           // slope, y pointing down like the page
   g /= 1. + length(g) * 5.;              // soft limit: the touch point bends the photo gently, never tears it
   vec2 box = vec2(uv.x, 1. - uv.y) + g * refract;
-  vec3 c = texture(photo, box * cover.xy + cover.zw).rgb;
+  vec2 photoUV = box * cover.xy + cover.zw;
+  vec3 c = texture(photo, photoUV).rgb;
+  if (hasClouds) {
+    vec4 first = texture(clouds, photoUV - vec2(drift.x, 0.)) * (1. - drift.z);
+    vec4 second = texture(clouds, photoUV - vec2(drift.y, 0.)) * drift.z;
+    c = c * (1. - first.a) + first.rgb;
+    c = c * (1. - second.a) + second.rgb;
+  }
   // light from the upper left: crests facing it brighten a little, the far side darkens less
   float f = dot(g, vec2(-.6, -.8)) * shine;
   c = mix(c, vec3(1.), clamp(f, 0., .14));
@@ -105,6 +117,20 @@ function objectPosition(img: HTMLImageElement): [number, number] {
   return [pct(parts[0]), pct(parts[1])];
 }
 
+function photoTexture(gl: WebGL2RenderingContext, image: HTMLImageElement, premultiply = false) {
+  const texture = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
+}
+
 export class Water {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
@@ -113,6 +139,7 @@ export class Water {
   private tex: WebGLTexture[] = [];
   private fbo: WebGLFramebuffer[] = [];
   private photo: WebGLTexture;
+  private clouds: WebGLTexture | null;
   private cur = 0;
   private gw: number;
   private gh: number;
@@ -126,7 +153,7 @@ export class Water {
   private lost = false;
 
   /** Returns null when WebGL2 or a renderable half-float target isn't available. */
-  static create(layer: HTMLElement, img: HTMLImageElement): Water | null {
+  static create(layer: HTMLElement, img: HTMLImageElement, sky: HeroSky | null): Water | null {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", {
       alpha: false,
@@ -142,14 +169,17 @@ export class Water {
       return null;
     }
     try {
-      return new Water(canvas, gl, layer, img);
+      return new Water(canvas, gl, layer, img, sky);
     } catch {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       return null;
     }
   }
 
-  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, layer: HTMLElement, img: HTMLImageElement) {
+  private constructor(
+    canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, layer: HTMLElement, img: HTMLImageElement,
+    private readonly sky: HeroSky | null,
+  ) {
     this.canvas = canvas;
     this.gl = gl;
     const W = layer.offsetWidth,
@@ -189,22 +219,16 @@ export class Water {
     }
     this.clear();
 
-    // the photo, mipmapped so the downscale matches the <img> closely
-    this.photo = gl.createTexture()!;
-    gl.bindTexture(gl.TEXTURE_2D, this.photo);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const plate = sky?.plate ?? img;
+    this.photo = photoTexture(gl, plate);
+    this.clouds = sky ? photoTexture(gl, sky.clouds, true) : null;
 
     this.step = compile(gl, VERT, STEP);
     this.draw = compile(gl, VERT, DRAW);
 
     // object-fit: cover with the img's object-position
-    const iw = img.naturalWidth,
-      ih = img.naturalHeight,
+    const iw = plate.naturalWidth,
+      ih = plate.naturalHeight,
       sc = Math.max(W / iw, H / ih),
       dw = iw * sc,
       dh = ih * sc,
@@ -212,6 +236,8 @@ export class Water {
     gl.useProgram(this.draw.prog);
     gl.uniform1i(this.draw.u("water"), 0);
     gl.uniform1i(this.draw.u("photo"), 1);
+    gl.uniform1i(this.draw.u("clouds"), this.clouds ? 2 : 1);
+    gl.uniform1i(this.draw.u("hasClouds"), Number(Boolean(this.clouds)));
     gl.uniform2f(this.draw.u("texel"), 1 / this.gw, 1 / this.gh);
     gl.uniform4f(this.draw.u("cover"), W / dw, H / dh, (-(W - dw) * px) / dw, (-(H - dh) * py) / dh);
     // slope → displacement in CSS px (at most about 14px at the touch point), whatever the photo size
@@ -287,6 +313,11 @@ export class Water {
     gl.bindTexture(gl.TEXTURE_2D, this.tex[this.cur]);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.photo);
+    if (this.sky && this.clouds) {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, this.clouds);
+      gl.uniform3f(this.draw.u("drift"), this.sky.shift, this.sky.nextShift, this.sky.blend);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     // fade the canvas in fast on a touch and out as the water calms (about 1.1s to 1.9s after a

@@ -24,8 +24,12 @@ export function PageTransition() {
       if (!tgt) return;
       const isCard = tgt.classList.contains("card");
       const land = () => {
-        const y = id === "top" ? 0 : tgt.getBoundingClientRect().top + scrollY - (isCard ? (innerWidth >= 1100 ? 92 : 84) : 72);
-        scrollTo({ top: y, behavior: "instant" });
+        const offset = isCard ? (innerWidth >= 1100 ? 92 : 84) : 72;
+        const targetTop = tgt.getBoundingClientRect().top + scrollY - offset;
+        // The first chapter has room above its heading for the nav. Clear the hero on arrival.
+        const hero = id === "day" ? document.getElementById("top") : null;
+        const y = hero ? Math.max(targetTop, Math.ceil(hero.getBoundingClientRect().bottom + scrollY)) : targetTop;
+        scrollTo({ top: id === "top" ? 0 : y, behavior: "instant" });
         snapScroll();
         history.replaceState(null, "", "#" + id);
       };

@@ -5,8 +5,17 @@
 import { onFrame } from "./frame";
 import { prefersReducedMotion } from "./reduced-motion";
 import { Water } from "./water";
+import type { RefObject } from "react";
+import type { HeroSky } from "@/hooks/useHeroSky";
 
-type Entry = { layer: HTMLElement; host: HTMLElement; water: Water | null; unsub: (() => void) | null };
+type Entry = {
+  layer: HTMLElement;
+  host: HTMLElement;
+  water: Water | null;
+  sky?: RefObject<HeroSky | null>;
+  activeSky: HeroSky | null;
+  unsub: (() => void) | null;
+};
 
 const MAX_CONTEXTS = 2;
 const entries = new Set<Entry>();
@@ -27,6 +36,8 @@ function release(e: Entry) {
 }
 
 function surface(e: Entry): Water | null {
+  const sky = e.sky?.current ?? null;
+  if (e.water && e.activeSky !== sky) release(e);
   if (e.water?.alive) {
     live.push(...live.splice(live.indexOf(e), 1)); // most recent last
     return e.water;
@@ -35,13 +46,14 @@ function surface(e: Entry): Water | null {
   const img = e.layer.querySelector("img");
   if (!img || !img.complete || !img.naturalWidth) return null;
   while (live.length >= MAX_CONTEXTS) release(live[0]);
-  const w = Water.create(e.layer, img);
+  const w = Water.create(e.layer, img, sky);
   if (!w) {
     unsupported = true; // no WebGL2 / float targets: stay out of the way for good
     return null;
   }
   e.layer.appendChild(w.canvas); // above the photo, below every overlay, gradient and card
   e.water = w;
+  e.activeSky = sky;
   live.push(e);
   io ??= new IntersectionObserver((list) => {
     for (const r of list) if (!r.isIntersecting) for (const x of [...live]) if (x.layer === r.target) release(x);
@@ -51,7 +63,7 @@ function surface(e: Entry): Water | null {
 }
 
 function splash(x: number, y: number, target: EventTarget | null) {
-  if (unsupported || !(target instanceof Element) || target.closest("#nav")) return;
+  if (unsupported || prefersReducedMotion() || !(target instanceof Element) || target.closest("#nav")) return;
   for (const e of entries) {
     if (!e.host.contains(target)) continue;
     const h = e.host.getBoundingClientRect();
@@ -62,6 +74,10 @@ function splash(x: number, y: number, target: EventTarget | null) {
     if (!w) return;
     w.drop((x - r.left) / r.width, (y - r.top) / r.height);
     e.unsub ??= onFrame(({ dt }) => {
+      if (e.activeSky !== (e.sky?.current ?? null)) {
+        release(e);
+        return;
+      }
       w.frame(dt);
       if (w.still || !w.alive) {
         e.unsub?.();
@@ -90,9 +106,8 @@ const onUp = (ev: PointerEvent) => {
 const onCancel = () => (touch = null);
 
 /** Register a photo layer (the element holding the <img>). `host` is the card whose taps count. */
-export function registerRipple(layer: HTMLElement, host: HTMLElement) {
-  if (prefersReducedMotion()) return () => {};
-  const e: Entry = { layer, host, water: null, unsub: null };
+export function registerRipple(layer: HTMLElement, host: HTMLElement, sky?: RefObject<HeroSky | null>) {
+  const e: Entry = { layer, host, water: null, sky, activeSky: null, unsub: null };
   entries.add(e);
   if (!listening) {
     listening = true;

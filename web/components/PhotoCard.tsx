@@ -2,6 +2,7 @@
 import { useRef, type ComponentProps, type Ref } from "react";
 import { useParallax } from "@/hooks/useParallax";
 import { useRipple } from "@/hooks/useRipple";
+import { useHeroSky } from "@/hooks/useHeroSky";
 import { Photo } from "./Photo";
 import type { PhotoName } from "@/lib/images";
 
@@ -16,13 +17,15 @@ type LayerProps = {
   className?: string;
   /** taps on the card ripple this photo like water */
   ripple?: boolean;
+  driftClouds?: boolean;
 };
 
 /** A photo layer that drifts with scroll inside its card. */
-export function PhotoLayer({ photo, alt, position, sizes, priority, parallax, className, ripple = false }: LayerProps) {
+export function PhotoLayer({ photo, alt, position, sizes, priority, parallax, className, ripple = false, driftClouds = false }: LayerProps) {
   const ref = useRef<HTMLDivElement>(null);
   useParallax(ref, parallax);
-  useRipple(ref, ripple);
+  const sky = useHeroSky(ref, driftClouds);
+  useRipple(ref, ripple, undefined, sky);
   return (
     <div className={className} ref={ref}>
       <Photo name={photo} alt={alt} position={position} sizes={sizes} priority={priority} />

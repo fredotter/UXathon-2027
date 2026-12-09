@@ -35,9 +35,28 @@ export function Nav() {
   const navRef = useRef<HTMLElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const crumbRef = useRef<HTMLButtonElement>(null);
+  const applyRef = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string>(FIRST);
+  const [showApply, setShowApply] = useState(false);
+
+  useLayoutEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) return;
+    let pastHero = false;
+    const update = () => {
+      const next = hero.getBoundingClientRect().bottom <= 0;
+      if (next === pastHero) return;
+      pastHero = next;
+      if (!next && applyRef.current?.contains(document.activeElement)) {
+        crumbRef.current?.focus({ preventScroll: true });
+      }
+      setShowApply(next);
+    };
+    update();
+    return onFrame(update);
+  }, []);
 
   // entrance, breadcrumb roll and pill width
   useEffect(() => {
@@ -198,7 +217,7 @@ export function Nav() {
           <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <ApplyButton />
+      {showApply && <span className="nav-apply" ref={applyRef}><ApplyButton /></span>}
       <div className="menu" id="menu" ref={menuRef} hidden={!open}>
         {SECTIONS.map((sec) => (
           <a

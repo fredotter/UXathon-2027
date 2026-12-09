@@ -34,6 +34,7 @@ export function Hero() {
           parallax: 0.05,
           priority: true,
           ripple: true,
+          driftClouds: true,
         }}
       >
         <div className="hin">
