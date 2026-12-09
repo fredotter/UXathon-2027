@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Photo } from "../Photo";
 import { AwardCard } from "../awards/AwardCard";
 import { ContourArt, MeshMountainArt, RisingSunArt, RopesArt } from "../awards/art";
@@ -18,6 +18,18 @@ export function Awards() {
   useAwardArt(ref, OVERALL.paper);
   const ridge = useRef<HTMLDivElement>(null);
   useRipple(ridge, true, ref);
+
+  useEffect(() => {
+    const section = ref.current;
+    const photo = ridge.current?.querySelector("img");
+    if (!section || !photo) return;
+    const showPhoto = () => {
+      if (photo.naturalWidth) section.classList.add("photo-ready");
+    };
+    photo.addEventListener("load", showPhoto);
+    if (photo.complete) showPhoto();
+    return () => photo.removeEventListener("load", showPhoto);
+  }, []);
 
   return (
     <section className="card awards" id="awards" ref={ref} data-alt="3000" data-place="Summit" data-name="Awards" aria-labelledby="ah">

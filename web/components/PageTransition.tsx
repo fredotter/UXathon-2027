@@ -22,6 +22,7 @@ export function PageTransition() {
       if (rising) {
         rising.classList.remove("rising");
         rising.style.removeProperty("translate");
+        rising.style.removeProperty("--arrival-image");
         rising = undefined;
       }
     };
@@ -70,6 +71,7 @@ export function PageTransition() {
         const reveal = (progress: number) => {
           tgt.style.translate = `0 ${(1 - progress) * travel}px`;
           veil.style.opacity = String(cl(1 - progress * 1.35));
+          if (id === "awards") tgt.style.setProperty("--arrival-image", String(cl((progress - 0.16) / 0.84)));
         };
         reveal(0);
         // Individual translate composes with the section's own scroll transforms.

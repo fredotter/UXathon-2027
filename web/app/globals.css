@@ -151,13 +151,18 @@ nav .btn{min-height:44px;padding:0 18px;margin-left:4px;transition:transform .35
 .rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0s)}.rv.in{opacity:1;transform:none}
 /* summit: one glass award card at a time, sliding along the ridge */
 .awards{height:560svh;background:transparent;clip-path:none;overflow:visible}
-.awards .st{position:sticky;top:0;height:100svh;overflow:hidden;border-radius:var(--r);background:#2a2433;transform-origin:50% 30%;will-change:transform}
+.awards .st{position:sticky;top:0;height:100svh;overflow:hidden;border-radius:var(--r);background:var(--paper);transform-origin:50% 30%;will-change:transform}
+.awards.rising .st::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:var(--paper);opacity:calc(1 - var(--arrival-image,0))}
 .ridge{position:absolute;inset:0;will-change:transform}
 .shade{position:absolute;inset:0;background:linear-gradient(rgba(20,16,30,.35),rgba(20,16,30,0) 40%,rgba(20,16,30,.35))}
+.awards:not(.photo-ready) .shade{visibility:hidden}
 .dim{position:absolute;inset:0;z-index:5;background:#0e0c14;opacity:0;pointer-events:none}
 .atrack{position:absolute;inset:0 auto 0 0;display:flex;will-change:transform}
 .pane{flex:none;width:100vw;height:100%;display:flex;flex-direction:column;justify-content:center;padding:var(--top) var(--mr) 0 var(--ml)}
-.aintro .chap{color:rgba(255,255,255,.85)}
+.aintro{color:var(--ink)}
+.aintro .chap{color:var(--soft)}
+.photo-ready .aintro{color:#fff}
+.photo-ready .aintro .chap{color:rgba(255,255,255,.85)}
 .aintro h2{font-size:56px;line-height:calc(3*var(--L));letter-spacing:-.05em}
 .aintro p{margin-top:8px;font-size:20px;font-weight:300}
 .aw{align-items:center}
