@@ -3,13 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "npm run images",
+    "predev": "npm run images && npm run loader",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "images": "node scripts/optimize-images.mjs",
-    "prebuild": "npm run images",
+    "loader": "node scripts/copy-loader.mjs",
+    "prebuild": "npm run images && npm run loader",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

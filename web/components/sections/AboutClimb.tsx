@@ -74,8 +74,19 @@ export function About() {
       hero.appendChild(shade);
     }
     const imgs = photos.map((p) => p.firstElementChild as HTMLElement);
+    // Browsers with scroll-driven animations grow the photos in CSS, in step with the scroll itself.
+    const cssDriven = typeof CSS !== "undefined" && CSS.supports("animation-timeline: view()");
+    if (cssDriven) sec.classList.add("sdt");
+    // The photos sit just below the hero: decode them as soon as the page has settled, so the
+    // first frames of the slide never wait on a large image.
+    const decode = () =>
+      sec.querySelectorAll<HTMLImageElement>(".uph img").forEach((img) => img.decode?.().catch(() => {}));
+    const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 400));
+    if (document.readyState === "complete") idle(decode);
+    else addEventListener("load", () => idle(decode), { once: true });
 
     let targets: Rect[] | null = null;
+    let sx0 = 0.5;
     const reset = () => (targets = null);
     const measure = (): Rect[] => {
       const sr = st.getBoundingClientRect();
@@ -89,7 +100,7 @@ export function About() {
     addEventListener("resize", reset);
     document.fonts?.ready.then(reset);
 
-    const off = onFrame(({ y, H, moved, reduce }) => {
+    const off = onFrame(({ y, sy, H, moved, reduce }) => {
       if (!moved) return;
       const b = box(sec);
       const s = y - b.top;
@@ -102,36 +113,35 @@ export function About() {
         hero.style.visibility = s >= 0 ? "hidden" : "";
       }
       if (s < -H || s > b.height) return;
-      const W = st.offsetWidth;
-      const SH = st.offsetHeight;
       if (!targets) {
         targets = measure();
-        // each photo sits at its final place; motion is transform-only (no layout per frame)
+        sx0 = parseFloat(getComputedStyle(sec).getPropertyValue("--sx0")) || 0.5;
+        // each photo sits at its final place; only transform and opacity change after this
         photos.forEach((p, k) => {
           const T = targets![k];
           Object.assign(p.style, { left: `${T.x}px`, top: `${T.y}px`, width: `${T.w}px`, height: `${T.h}px` });
         });
       }
 
-      const e = reduce ? 1 : cl((s + H * 0.85) / H);
-      photos.forEach((p, k) => {
-        const c0 = k ? { x: W * 0.75, y: SH * 0.5, w: W * 0.25, h: SH * 0.5 } : { x: 0, y: 0, w: W * 0.25, h: SH * 0.5 };
-        const T = targets![k];
-        const m = ez((e - 0.12) / 0.66);
-        // fade in as they start to slide, so they never pop in at one spot
-        const drop = ez((e - 0.02 - k * 0.06) / 0.5);
-        // the photo's box goes from its corner cell to its quadrant; the image inside is counter-scaled
-        // so it never stretches, which makes the growth a clean reveal
-        const sx = lerp(c0.w, T.w, m) / T.w;
-        const sy = lerp(c0.h, T.h, m) / T.h;
-        const tx = lerp(c0.x, T.x, m) - T.x;
-        const ty = lerp(c0.y, T.y, m) - T.y + (1 - drop) * 18;
-        p.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-        p.style.opacity = drop.toFixed(3);
-        imgs[k].style.transform = `scale(${(1 / sx).toFixed(4)},${(1 / sy).toFixed(4)})`;
-      });
+      // Fallback for browsers without scroll-driven animations. While the card is still sliding, the
+      // photos only fade in, already sitting in their corner cells: nothing moves them against the
+      // card, so they can't lag behind it. They grow into their quadrants only once the card has
+      // pinned, eased by the smoothed scroll so the growth glides instead of stepping.
+      if (!cssDriven) {
+        const fade = reduce ? 1 : ez((s + H * 0.7) / (H * 0.6));
+        const g = reduce ? 1 : ez((sy - b.top) / (H * 0.7));
+        const sx = lerp(sx0, 1, g);
+        photos.forEach((p, k) => {
+          p.style.opacity = fade.toFixed(3);
+          p.style.transform = `scaleX(${sx.toFixed(4)})`;
+          imgs[k].style.transform = `scaleX(${(1 / sx).toFixed(4)})`;
+        });
+      }
+
+      // the words settle in once the photos are most of the way there (the card is pinned by now)
+      const e = reduce ? 1 : cl((s - H * 0.4) / (H * 0.6));
       txs.forEach((t, i) => {
-        const d = ez((e - 0.62 - i * 0.08) / 0.3);
+        const d = ez((e - i * 0.15) / 0.7);
         t.style.opacity = String(d);
         t.style.transform = `translateY(${(1 - d) * 16}px)`;
       });
@@ -178,14 +188,14 @@ export function About() {
         <div className="uph">
           <div className="uimg">
             <div className="ulayer">
-              <Photo name="about-1" alt="Snowy peaks above a rocky glacial valley in the sun" position="center 55%" sizes="(max-width: 760px) 100vw, 55vw" />
+              <Photo name="about-1" alt="Snowy peaks above a rocky glacial valley in the sun" position="center 55%" sizes="(max-width: 760px) 100vw, 50vw" eager />
             </div>
           </div>
         </div>
         <div className="uph">
           <div className="uimg">
             <div className="ulayer">
-              <Photo name="about-2" alt="A snowy mountain face above a glacial lake" position="center 18%" sizes="(max-width: 760px) 100vw, 55vw" />
+              <Photo name="about-2" alt="A snowy mountain face above a glacial lake" position="center 18%" sizes="(max-width: 760px) 100vw, 50vw" eager />
               {/* wisps of cloud drifting across the sky only (masked off above the ridge) */}
               <div className="usky" aria-hidden="true">
                 <i />
@@ -196,7 +206,7 @@ export function About() {
         </div>
         <div className="udim" />
       </div>
-      <div className="uanchor" id="about" style={{ top: "50vh" }} />
+      <div className="uanchor" id="about" style={{ top: "110vh" }} />
     </section>
   );
 }
