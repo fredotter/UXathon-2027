@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { box, onFrame } from "@/lib/frame";
 import { ApplyButton } from "../ApplyButton";
 import { useClimbReadouts } from "@/hooks/useClimbReadouts";
@@ -12,6 +12,14 @@ const EXPECT: [string, string][] = [
   ["Teams", "Collaborate with passionate peers on the design challenge."],
   ["Mentorship", "Designers, researchers and PMs from industry guide you as you work."],
   ["What you gain", "Build your portfolio, grow your network, sharpen your UX/UI skills and compete for prizes."],
+];
+
+// Event sponsors. Each logo's height evens out how heavy it looks: the long wordmarks are drawn
+// shorter than the stacked Alumni Council mark (equal area, not equal height).
+const SPONSORS: { name: string; src: string; w: number; h: number }[] = [
+  { name: "Lovable", src: "/img/logos/sponsor-lovable.png", w: 880, h: 26 },
+  { name: "UBC Student Alumni Council", src: "/img/logos/sponsor-ubc-sac.png", w: 342, h: 42 },
+  { name: "ElevenLabs", src: "/img/logos/sponsor-elevenlabs.png", w: 1234, h: 22 },
 ];
 
 /** A mono label that decodes in: screen readers get the plain text, the moving copy is visual only. */
@@ -169,6 +177,17 @@ export function About() {
             <div className="t1">
               <Dec>What is UXathon?</Dec>
               <h2 id="uxa-h">Team up and take one design challenge from first idea to final pitch.</h2>
+            </div>
+            <div className="sponsors">
+              <Dec>Sponsors</Dec>
+              <ul>
+                {SPONSORS.map((sp) => (
+                  <li key={sp.name} style={{ "--lh": sp.h } as CSSProperties}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={sp.src} alt={sp.name} width={Math.round((sp.w * sp.h) / 160)} height={sp.h} loading="lazy" />
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
           <div className="tx tx2">
