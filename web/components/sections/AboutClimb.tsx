@@ -50,6 +50,13 @@ export function About() {
     const photos = [...sec.querySelectorAll<HTMLElement>(".uph")];
     const dim = sec.querySelector<HTMLElement>(".udim")!;
     const hero = document.getElementById("hcard");
+    // a dark sheet over the hero; fading it is far cheaper than a CSS filter on the whole card
+    const shade = hero ? document.createElement("div") : null;
+    if (hero && shade) {
+      shade.className = "hshade";
+      hero.appendChild(shade);
+    }
+    const imgs = photos.map((p) => p.firstElementChild as HTMLElement);
 
     let targets: Rect[] | null = null;
     const reset = () => (targets = null);
@@ -70,15 +77,24 @@ export function About() {
       const b = box(sec);
       const s = y - b.top;
       // About slides up over the pinned hero like a card; the hero steps back and darkens
-      if (hero && !reduce) {
+      if (hero && shade && !reduce) {
         const hp = cl((s + H) / H);
         hero.style.scale = hp > 0 ? (1 - 0.08 * hp).toFixed(4) : "";
-        hero.style.filter = hp > 0 ? `brightness(${(1 - 0.45 * hp).toFixed(3)})` : "";
+        shade.style.opacity = (hp * 0.45).toFixed(3);
+        // once About fully covers it, stop painting the hero (its moving sky is the costliest layer)
+        hero.style.visibility = s >= 0 ? "hidden" : "";
       }
       if (s < -H || s > b.height) return;
       const W = st.offsetWidth;
       const SH = st.offsetHeight;
-      if (!targets) targets = measure();
+      if (!targets) {
+        targets = measure();
+        // each photo sits at its final place; motion is transform-only (no layout per frame)
+        photos.forEach((p, k) => {
+          const T = targets![k];
+          Object.assign(p.style, { left: `${T.x}px`, top: `${T.y}px`, width: `${T.w}px`, height: `${T.h}px` });
+        });
+      }
 
       const e = reduce ? 1 : cl((s + H * 0.85) / H);
       photos.forEach((p, k) => {
@@ -87,14 +103,15 @@ export function About() {
         const m = ez((e - 0.12) / 0.66);
         // fade in as they start to slide, so they never pop in at one spot
         const drop = ez((e - 0.02 - k * 0.06) / 0.5);
-        Object.assign(p.style, {
-          left: `${lerp(c0.x, T.x, m)}px`,
-          top: `${lerp(c0.y, T.y, m)}px`,
-          width: `${lerp(c0.w, T.w, m)}px`,
-          height: `${lerp(c0.h, T.h, m)}px`,
-          opacity: String(drop),
-          transform: `translateY(${(1 - drop) * 18}px)`,
-        });
+        // the photo's box goes from its corner cell to its quadrant; the image inside is counter-scaled
+        // so it never stretches, which makes the growth a clean reveal
+        const sx = lerp(c0.w, T.w, m) / T.w;
+        const sy = lerp(c0.h, T.h, m) / T.h;
+        const tx = lerp(c0.x, T.x, m) - T.x;
+        const ty = lerp(c0.y, T.y, m) - T.y + (1 - drop) * 18;
+        p.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+        p.style.opacity = drop.toFixed(3);
+        imgs[k].style.transform = `scale(${(1 / sx).toFixed(4)},${(1 / sy).toFixed(4)})`;
       });
       txs.forEach((t, i) => {
         const d = ez((e - 0.62 - i * 0.08) / 0.3);
@@ -107,6 +124,7 @@ export function About() {
     return () => {
       off();
       removeEventListener("resize", reset);
+      shade?.remove();
     };
   }, []);
 
