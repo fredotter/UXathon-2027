@@ -34,15 +34,15 @@ document.addEventListener('loader:reveal', () => { /* start the hero entrance */
 document.addEventListener('loader:done', () => { /* the loader has been removed */ });
 ```
 
-The loader locks page scroll while it runs and unlocks it when it finishes. It takes about 6 seconds. With reduced motion turned on, it skips straight to the final frame and fades out after about 1 second.
+The loader locks page scroll while it runs and unlocks it when it finishes. It takes about 3 seconds before the page's hero card starts rising; the blur-out lasts about 0.6 s and overlaps that rise. With reduced motion turned on, it skips straight to the final frame and fades out after about 1 second.
 
 ## Settings
 
 Change these at the top of `loader/loader.js`, in the `L` object:
 
-- `perImage` (0.5 s): how long each photo shows.
-- `mistHold` (0.9 s): how long the opening mist shows.
-- `finalHold` (0.9 s): how long the final frame shows.
+- `perImage` (0.38 s): how long each photo shows.
+- `mistHold` (0.45 s): how long the opening mist shows.
+- `finalHold` (0.5 s): how long the final frame shows.
 - `slides`: each photo's stage name, elevation, time label and whip angle.
 
 ## Note

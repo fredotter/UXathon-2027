@@ -298,6 +298,8 @@ footer .frow p{color:var(--soft)}
 .uxa .uph img,.ucta .ucta-st>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .uxa .udim,.ucta .udim{position:absolute;inset:0;background:#0e140c;opacity:0;pointer-events:none;z-index:6}
 .uanchor{position:absolute;left:0;width:1px;height:1px}
+/* sections a jump focuses (for screen readers) are not controls: no focus ring */
+main [tabindex="-1"]:focus{outline:none}
 #about.uanchor{top:110vh}
 @media (max-width:760px){#about.uanchor{top:0}}
 /* "Your climb" card */

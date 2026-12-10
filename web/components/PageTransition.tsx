@@ -57,8 +57,11 @@ export function PageTransition() {
         scrollTo({ top: y, behavior: "instant" });
         snapScroll();
         history.replaceState(null, "", "#" + id);
-        tgt.setAttribute("tabindex", "-1");
-        tgt.focus({ preventScroll: true });
+        // move focus for screen readers to the section itself: focusing the tiny anchor of a pinned
+        // section drew a small square focus ring on phones
+        const f = tgt.classList.contains("uanchor") ? (tgt.closest<HTMLElement>("section") ?? tgt) : tgt;
+        f.setAttribute("tabindex", "-1");
+        f.focus({ preventScroll: true });
       };
       const initialY = destination();
       if (prefersReducedMotion() || Math.abs(initialY - scrollY) < 1) {
