@@ -101,8 +101,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .w8{display:inline-block;white-space:pre}
 .nb{white-space:nowrap}
 .jl{display:inline-flex;vertical-align:-.3em;margin:0 .22em 0 .12em;isolation:isolate}
-.jl span{width:1.35em;height:1.35em;border-radius:50%;background:#fff var(--img) center/78% no-repeat;border:.1em solid var(--paper);box-sizing:content-box;box-shadow:0 2px 10px rgba(20,23,18,.22)}
-.jl span:nth-child(1){background-color:#f4f4f4}.jl span:nth-child(2){background-color:#f0eee9}
+.jl span{width:1.35em;height:1.35em;border-radius:50%;background:#fff var(--img) center/cover no-repeat;border:.1em solid var(--paper);box-sizing:content-box;box-shadow:0 2px 10px rgba(20,23,18,.22)}
 .jl span+span{margin-left:-.5em}
 .hact{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:var(--L)}
 

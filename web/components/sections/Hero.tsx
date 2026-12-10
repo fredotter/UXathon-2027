@@ -47,8 +47,7 @@ export function Hero() {
             <Words text="Solve a real design brief and pitch it to " />
             <span className="nb">
               <Words text="industry judges " />
-              {/* PLACEHOLDER: judge-company logos */}
-              <span className="jl" role="img" aria-label="Logos of the judges' companies, announced soon">
+              <span className="jl" role="img" aria-label="Logos of the judges' companies: W, TSB Communications and ICBC">
                 {JUDGE_LOGOS.map((src) => (
                   <span key={src} style={{ "--img": `url(${src})` } as CSSProperties} />
                 ))}

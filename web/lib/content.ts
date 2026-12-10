@@ -29,7 +29,8 @@ export const JUDGES = [
 ] as const;
 
 /** PLACEHOLDER judge-company logos shown in the hero statement. */
-export const JUDGE_LOGOS = ["/img/logos/c1.png", "/img/logos/c2.png", "/img/logos/c3.png"];
+/** Judges' company logos in the hero, each pre-cropped to fill its circle. */
+export const JUDGE_LOGOS = ["/img/logos/judge-w.png", "/img/logos/judge-tsb.png", "/img/logos/judge-icbc.png"];
 
 /** PLACEHOLDER mentors. */
 export const MENTOR_ROLES = [

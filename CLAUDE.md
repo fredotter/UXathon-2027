@@ -44,4 +44,4 @@
 
 ## Content still to come from Arthur
 
-The Apply URL, real judges, mentors and partners with photos and logos, the judges' company logos, prizes, and higher-resolution photos. Leave clear placeholders until then.
+The Apply URL, real judges, mentors and partners with photos and logos, prizes, and higher-resolution photos. Leave clear placeholders until then.
