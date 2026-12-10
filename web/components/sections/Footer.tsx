@@ -14,7 +14,7 @@ export function Footer() {
               </a>
             ))}
           </nav>
-          <p>© 2026 UBC UX Hub. People, partners and awards shown are placeholders.</p>
+          <p>© 2026 UBC UX Hub.</p>
         </div>
       </div>
     </footer>

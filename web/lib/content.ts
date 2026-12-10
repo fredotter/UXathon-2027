@@ -9,11 +9,8 @@ export const DEADLINE = "Applications close Dec\u00a026,\u00a02026 at 11:59\u00a
 /** Sections in page order; drives the nav menu, the breadcrumb and the altitude rail. */
 export const SECTIONS = [
   { id: "top", name: "Overview", alt: "0 m" },
-  { id: "day", name: "About", alt: "300 m" },
-  { id: "judges", name: "Judges", alt: "800 m" },
-  { id: "mentors", name: "Mentors", alt: "1,400 m" },
-  { id: "partners", name: "Partners", alt: "2,200 m" },
-  { id: "awards", name: "Awards", alt: "3,000 m" },
+  { id: "about", name: "About", alt: "300 m" },
+  { id: "climb", name: "Your climb", alt: "2,610 m" },
   { id: "apply", name: "Apply", alt: "Summit" },
 ] as const;
 

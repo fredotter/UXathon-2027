@@ -44,12 +44,13 @@ export function PageTransition() {
       const coverStart = Number(cover.style.opacity) || 0;
       cancel();
       const isCard = tgt.classList.contains("card");
+      const isAnchor = tgt.classList.contains("uanchor");
       const destination = () => {
         if (id === "top") return 0;
-        const offset = isCard ? (innerWidth >= 1100 ? 92 : 84) : 72;
+        const offset = isAnchor ? 0 : isCard ? (innerWidth >= 1100 ? 92 : 84) : 72;
         const targetTop = tgt.getBoundingClientRect().top + scrollY - offset;
         // The first chapter has room above its heading for the nav. Clear the hero on arrival.
-        const hero = id === "day" ? document.getElementById("top") : null;
+        const hero = id === "about" ? document.getElementById("top") : null;
         const y = hero ? Math.max(targetTop, Math.ceil(hero.getBoundingClientRect().bottom + scrollY)) : targetTop;
         return cl(y, 0, document.documentElement.scrollHeight - innerHeight);
       };

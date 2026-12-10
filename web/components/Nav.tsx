@@ -225,7 +225,7 @@ export function Nav() {
     addEventListener("nav:hide", hideNav);
     addEventListener("nav:show", showNav);
 
-    const named = [...document.querySelectorAll<HTMLElement>("main section[data-name]")];
+    const named = [...document.querySelectorAll<HTMLElement>("main [data-name]")];
     let wasReady = false;
     const unsub = onFrame(({ H, y, moved }) => {
       if (!ready) return;

@@ -58,7 +58,7 @@ export function Hero() {
           </p>
           <div className="hact">
             <ApplyButton />
-            <TextLink href="#day" arrow="↓">
+            <TextLink href="#about" arrow="↓">
               See what you get
             </TextLink>
           </div>

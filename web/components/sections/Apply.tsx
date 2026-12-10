@@ -3,7 +3,7 @@ import { Logo } from "../Logo";
 import { PhotoCard } from "../PhotoCard";
 import { DEADLINE } from "@/lib/content";
 
-/** Slides up over the pinned summit (negative margin in CSS; the summit's reaction is in useAwardsScene). */
+/** Slides up over the pinned climb (negative margin in CSS; the climb's reaction is in AboutClimb). */
 export function Apply() {
   return (
     <PhotoCard
@@ -11,6 +11,8 @@ export function Apply() {
       id="apply"
       aria-labelledby="ch"
       data-name="Apply"
+      data-alt="3000"
+      data-place="Summit"
       photo={{
         photo: "trail",
         alt: "Footprints in the snow leading to the summit at dawn",
