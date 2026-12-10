@@ -49,10 +49,7 @@ export function PageTransition() {
         if (id === "top") return 0;
         const offset = isAnchor ? 0 : isCard ? (innerWidth >= 1100 ? 92 : 84) : 72;
         const targetTop = tgt.getBoundingClientRect().top + scrollY - offset;
-        // The first chapter has room above its heading for the nav. Clear the hero on arrival.
-        const hero = id === "about" ? document.getElementById("top") : null;
-        const y = hero ? Math.max(targetTop, Math.ceil(hero.getBoundingClientRect().bottom + scrollY)) : targetTop;
-        return cl(y, 0, document.documentElement.scrollHeight - innerHeight);
+        return cl(targetTop, 0, document.documentElement.scrollHeight - innerHeight);
       };
       const land = (y: number) => {
         scrollTo({ top: y, behavior: "instant" });

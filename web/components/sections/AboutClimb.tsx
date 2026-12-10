@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { box, onFrame } from "@/lib/frame";
+import { APPLY_URL } from "@/lib/content";
 
 const ROWS: [string, string][] = [
   ["Format", "24-hour design competition"],
@@ -48,6 +49,7 @@ export function About() {
     const txs = [...sec.querySelectorAll<HTMLElement>(".al .tx")];
     const photos = [...sec.querySelectorAll<HTMLElement>(".uph")];
     const dim = sec.querySelector<HTMLElement>(".udim")!;
+    const hero = document.getElementById("hcard");
 
     let targets: Rect[] | null = null;
     const reset = () => (targets = null);
@@ -67,24 +69,31 @@ export function About() {
       if (!moved) return;
       const b = box(sec);
       const s = y - b.top;
+      // About slides up over the pinned hero like a card; the hero steps back and darkens
+      if (hero && !reduce) {
+        const hp = cl((s + H) / H);
+        hero.style.scale = hp > 0 ? (1 - 0.08 * hp).toFixed(4) : "";
+        hero.style.filter = hp > 0 ? `brightness(${(1 - 0.45 * hp).toFixed(3)})` : "";
+      }
       if (s < -H || s > b.height) return;
       const W = st.offsetWidth;
       const SH = st.offsetHeight;
       if (!targets) targets = measure();
 
-      const e = reduce ? 1 : cl((s + H * 0.5) / H);
+      const e = reduce ? 1 : cl((s + H * 0.85) / H);
       photos.forEach((p, k) => {
         const c0 = k ? { x: W * 0.75, y: SH * 0.5, w: W * 0.25, h: SH * 0.5 } : { x: 0, y: 0, w: W * 0.25, h: SH * 0.5 };
         const T = targets![k];
-        const m = ez((e - 0.18) / 0.6);
-        const drop = ez((e - 0.04 - k * 0.06) / 0.16);
+        const m = ez((e - 0.12) / 0.66);
+        // fade in as they start to slide, so they never pop in at one spot
+        const drop = ez((e - 0.02 - k * 0.06) / 0.5);
         Object.assign(p.style, {
           left: `${lerp(c0.x, T.x, m)}px`,
           top: `${lerp(c0.y, T.y, m)}px`,
           width: `${lerp(c0.w, T.w, m)}px`,
           height: `${lerp(c0.h, T.h, m)}px`,
           opacity: String(drop),
-          transform: `translateY(${(1 - drop) * -24}px)`,
+          transform: `translateY(${(1 - drop) * 18}px)`,
         });
       });
       txs.forEach((t, i) => {
@@ -137,29 +146,22 @@ export function About() {
   );
 }
 
-/** "Your climb", a pinned card that slides over About. The Apply card then slides over it. */
+/** The Apply card: slides up over About, then the footer. */
 export function Climb() {
   const ref = useRef<HTMLElement>(null);
   useScale(ref);
 
-  useEffect(() => {
-    const sec = ref.current!;
-    const st = sec.querySelector<HTMLElement>(".ucta-st")!;
-    const dim = sec.querySelector<HTMLElement>(".udim")!;
-    return onFrame(({ y, H, moved, reduce }) => {
-      if (!moved) return;
-      const b = box(sec);
-      const s = y - b.top;
-      if (s < -H || s > b.height) return;
-      stepBack(st, dim, s, b.height, H, reduce);
-    });
-  }, []);
-
   return (
-    <section className="ucta" ref={ref} data-name="Your climb" data-alt="2610" data-place="Mountains" aria-labelledby="ucta-h">
+    <section className="ucta" ref={ref} data-name="Apply" data-alt="3000" data-place="Summit" aria-labelledby="ucta-h">
       <div className="ucta-st">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/uxa/lone-hiker.jpg" alt="A lone hiker crossing a snowfield under a pale sky" />
+        <img
+          src="/img/uxa/summit-1920.webp"
+          srcSet="/img/uxa/summit-1280.webp 1280w, /img/uxa/summit-1920.webp 1920w, /img/uxa/summit-2250.webp 2250w"
+          sizes="100vw"
+          alt="Footprints in the snow leading up a ridge to the summit at dawn"
+          loading="lazy"
+        />
         <span className="stage-lab mono">Mountains · 2,610 m +</span>
         <h2 id="ucta-h">
           <span className="l">Your climb</span>
@@ -180,13 +182,12 @@ export function Climb() {
             Applications close
           </span>
           <b>December 26, 2026 · 11:59 PM PT</b>
-          <a className="ubtn" href="#apply" style={{ alignSelf: "flex-start" }}>
+          <a className="ubtn" href={APPLY_URL} style={{ alignSelf: "flex-start" }}>
             Apply now <span aria-hidden="true">→</span>
           </a>
         </div>
-        <div className="udim" />
       </div>
-      <div className="uanchor" id="climb" style={{ top: 0 }} />
+      <div className="uanchor" id="apply" style={{ top: 0 }} />
     </section>
   );
 }

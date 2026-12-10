@@ -2,7 +2,6 @@ import { AltitudeRail } from "@/components/AltitudeRail";
 import { Nav } from "@/components/Nav";
 import { PageTransition } from "@/components/PageTransition";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
-import { Apply } from "@/components/sections/Apply";
 import { About, Climb } from "@/components/sections/AboutClimb";
 import { Footer } from "@/components/sections/Footer";
 import { Hero } from "@/components/sections/Hero";
@@ -19,10 +18,11 @@ export default function Home() {
       <ProgressiveBlur />
       <AltitudeRail />
       <main id="main">
-        <Hero />
-        <About />
+        <div className="hstack">
+          <Hero />
+          <About />
+        </div>
         <Climb />
-        <Apply />
       </main>
       <Footer />
     </>
