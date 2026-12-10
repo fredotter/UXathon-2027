@@ -1,9 +1,8 @@
 import { APPLY_URL } from "@/lib/content";
 
 /**
- * The one Apply button. Every instance is identical (light frosted glass, dark Geist 500 16px,
- * 12px radius, "Apply now →"), except in the nav, where CSS makes it a white chip sized like
- * the other nav items so it belongs to the bar.
+ * The one Apply button. Every instance is identical (hero and Apply card; the nav has none): blue glass, white
+ * Geist 500 16px, 44px tall, 12px radius, "Apply now →".
  */
 export function ApplyButton() {
   return (

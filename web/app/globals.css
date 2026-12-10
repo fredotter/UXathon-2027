@@ -22,10 +22,8 @@ h3{font-size:20px;line-height:var(--L);letter-spacing:-.01em}
 .all{grid-column:1/-1}
 .sec{padding:calc(5*var(--L)) 0}
 .chap{grid-column:1/-1;margin-bottom:12px;font-size:14px;color:var(--soft)}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--rs);background:rgba(50,93,196,.82);border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 28px rgba(20,30,70,.28);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:#fafafa;font-weight:500;font-size:16px;line-height:1;text-decoration:none;white-space:nowrap;transition:transform .35s var(--spring),background .3s}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:var(--rs);background:rgba(50,93,196,.82);border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(20,30,70,.24);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:#fafafa;font-weight:500;font-size:16px;line-height:1;text-decoration:none;white-space:nowrap;transition:transform .35s var(--spring),background .3s}
 .btn:hover{background:rgba(50,93,196,.95)}
-.btn.light{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.12);color:#fafafa}
-.btn.dark{background:rgba(19,32,26,.45);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.16);color:#fafafa}
 .btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96);transition-duration:.08s}
 .btn i{font-style:normal;transition:transform .35s var(--spring)}.btn:hover i{transform:translateX(4px)}
 .tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;text-decoration:none}
@@ -58,7 +56,6 @@ nav.top.gone{visibility:hidden;pointer-events:none}
 nav.top.forming{pointer-events:none}
 nav.top.forming::before{inset:var(--pill-t) var(--pill-l)}
 nav.top.forming>:is(.brand,.sep,.crumb){translate:0 var(--nav-drop);opacity:var(--nav-drop-o)}
-nav.top.forming .nav-apply .btn{scale:var(--nav-chip);opacity:var(--nav-chip-o);transition:none}
 nav.top.pre{--nav-y:-14px;--nav-opacity:0;pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px;font-weight:500;text-decoration:none;white-space:nowrap}
 .brand svg{width:18px;height:18px;transition:opacity .4s}
@@ -75,13 +72,6 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 #crumbt{display:inline-flex;overflow:hidden;padding-bottom:2px;margin-bottom:-2px}#crumbt>span{display:inline-block;white-space:pre;transform:translateY(var(--ry,0))}
 /* In the nav, Apply is a chip of the bar (as in the reference's white chips): the crumb's height,
    radius and type size, near-solid white so it stands off the frosted bar without going dark. */
-nav .btn{min-height:44px;padding:0 14px;margin-left:2px;gap:8px;border:0;border-radius:var(--rs);color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(20,23,18,.1),0 0 0 1px rgba(20,23,18,.06);-webkit-backdrop-filter:none;backdrop-filter:none;font-size:14px;transition:background .2s,transform .35s var(--spring),opacity .4s}
-nav .btn:hover{background:#f7f7f2}
-.nav-apply{display:flex;flex:none;width:0;overflow:clip;overflow-clip-margin:4px}
-.nav-apply:not([inert]){width:max-content}
-.nav-apply:focus-within{overflow:visible}
-.nav-apply[inert] .nav-apply-inner{visibility:hidden}
-.nav-apply-inner{display:flex;flex:none;width:max-content;opacity:var(--apply-opacity,1);transform:translateX(var(--apply-x,0px))}
 .menu{position:absolute;top:calc(100% + 8px);left:50%;min-width:220px;padding:6px;border-radius:16px;background:rgba(242,242,236,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 0 1px var(--line),0 16px 40px rgba(20,23,18,.14);display:flex;flex-direction:column;transform-origin:top center;transform:translateX(-50%)}
 .menu[hidden]{display:none}
 .menu a{display:flex;align-items:center;justify-content:space-between;gap:24px;height:44px;padding:0 14px;border-radius:var(--rs);font-size:15px;text-decoration:none;color:var(--soft)}
@@ -269,22 +259,38 @@ footer .frow p{color:var(--soft)}
 .uxa{height:300svh}
 .uxa .uxa-st,.ucta .ucta-st{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;border-radius:var(--r);transform-origin:50% 30%;will-change:transform}
 .uxa .uxa-st{background:var(--paper);color:var(--uink);box-shadow:inset 0 0 0 1px var(--line),0 -12px 40px rgba(20,23,18,.10)}
-.uxa .mono,.ucta .mono{font-family:var(--mono);font-size:calc(11px*var(--k));line-height:1.5;letter-spacing:.08em;text-transform:uppercase}
-.ucta .sq{width:calc(8px*var(--k));height:calc(8px*var(--k));background:var(--blue);display:inline-block;flex:none}
-.ucta .ubtn{display:inline-flex;align-items:center;gap:calc(10px*var(--k));min-height:calc(56px*var(--k));padding:calc(17px*var(--k)) calc(30px*var(--k));border-radius:var(--rs);text-decoration:none;font-weight:500;font-size:calc(17px*var(--k));line-height:1.2;white-space:nowrap;color:#FAFAFA;background:rgba(50,93,196,.82);border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 28px rgba(20,30,70,.28);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);transition:transform .3s var(--ease),background .3s}
-.ucta .ubtn:hover{transform:translateY(-2px);background:rgba(50,93,196,.95)}
-.ucta .ubtn:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 /* the About grid */
 .uxa .al{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));color:var(--uink)}
 .uxa .al .tx{padding:clamp(18px,3.6vh,calc(32px*var(--k))) var(--gutr) clamp(18px,3.6vh,calc(36px*var(--k))) var(--gut);display:flex;flex-direction:column;justify-content:space-between;gap:12px;overflow:hidden;opacity:0}
 .uxa .al .tx1{padding-top:max(clamp(18px,3.6vh,calc(32px*var(--k))),88px)}
 .uxa .al h2{align-self:flex-end;max-width:calc(560px*var(--k));text-align:right;font-size:clamp(24px,min(3vw,5.4vh),calc(44px*var(--k)));font-weight:500;letter-spacing:-.04em;line-height:1.06}
-.uxa .al .row{display:grid;grid-template-columns:calc(130px*var(--k)) 1fr;gap:calc(16px*var(--k));padding:clamp(5px,1.1vh,11px) 0;border-top:1px solid #D9DBD2;align-items:baseline}
 .uxa .al .tx2{padding-right:var(--gut);border-top:1px solid #D9DBD2}
 .uxa .al .tx2 p{max-width:calc(520px*var(--k));font-size:clamp(16px,2.6vh,calc(20px*var(--k)));line-height:1.45;letter-spacing:-.01em}
-.uxa .al .row b{font-size:clamp(14px,2.1vh,calc(17px*var(--k)));font-weight:400;line-height:1.4}
+/* About content (from the posters): top right says what it is (plus the partner), bottom left
+   says what to expect. Nothing the hero or Apply card already says. */
+.uxa .al .lab{color:var(--mute)}
+.uxa .al .t1{width:100%;max-width:calc(600px*var(--k));display:flex;flex-direction:column;gap:clamp(10px,1.6vh,calc(16px*var(--k)))}
+.uxa .al .t1 h2{align-self:auto;text-align:left;max-width:none}
+.uxa .al .partner{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.uxa .al .partner img{display:block;height:clamp(20px,3vh,calc(28px*var(--k)));width:auto}
+.uxa .al .expect{margin:0;width:100%;max-width:calc(620px*var(--k))}
+.uxa .al .expect>div{display:grid;grid-template-columns:calc(150px*var(--k)) 1fr;gap:calc(20px*var(--k));padding:clamp(12px,2vh,calc(20px*var(--k))) 0;border-top:1px solid #D9DBD2;align-items:baseline}
+.uxa .al .expect dt{font-size:clamp(15px,2.1vh,calc(18px*var(--k)));font-weight:500;letter-spacing:-.01em}
+.uxa .al .expect dd{margin:0;font-size:clamp(15px,2.1vh,calc(18px*var(--k)));line-height:1.4;color:#3a4038}
+
 .uxa .uph{position:absolute;overflow:hidden;transform-origin:0 0;will-change:transform,opacity;opacity:0}
-.uxa .uph img{transform-origin:0 0;will-change:transform}
+.uxa .uph .uimg{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.uxa .uph .ulayer,.uxa .uph picture{position:absolute;inset:0;display:block}
+/* each photo drifts slowly so the scene feels alive; the two move out of step */
+.uxa .uph .ulayer{animation:udrift 18s ease-in-out infinite alternate;will-change:transform}
+.uxa .uph+.uph .ulayer{animation-duration:22s;animation-direction:alternate-reverse}
+/* the sky in the second photo: two sheets of thin cloud drift across at different speeds, masked
+   to the sky with the photo's own crop (mask: about-2-sky.png, same shape as the photo) */
+.uxa .usky{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:url(/img/sky/about-2-sky.png) center 18%/cover no-repeat;mask:url(/img/sky/about-2-sky.png) center 18%/cover no-repeat}
+.uxa .usky i{position:absolute;left:0;top:-6%;width:200%;height:70%;background:url(/img/sky/clouds.webp) 0 0/50% 100% repeat-x;opacity:.75;animation:usky 80s linear infinite;will-change:transform}
+.uxa .usky i+i{top:4%;height:52%;opacity:.45;animation-duration:130s;background-position:-37% 0}
+@keyframes usky{to{transform:translate3d(-50%,0,0)}}
+@keyframes udrift{from{transform:scale(1.03) translate(-1%,-.6%)}to{transform:scale(1.06) translate(1%,.6%)}}
 .hshade{position:absolute;inset:0;z-index:5;background:#0e140c;opacity:0;pointer-events:none;border-radius:inherit}
 .hstack>.hero .hcard{will-change:transform}
 .uxa .uph img,.ucta .ucta-st>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -294,18 +300,12 @@ footer .frow p{color:var(--soft)}
 .ucta{z-index:2;margin-top:-100svh;height:250svh}
 .ucta .ucta-st{color:var(--alpine);background:#dfe5ea}
 .ucta .ucta-st>img{object-position:center 62%}
-.ucta .stage-lab{position:absolute;top:calc(88px*var(--k));left:var(--gut);z-index:3}
-.ucta h2{position:absolute;top:clamp(120px,17vh,calc(150px*var(--k)));left:var(--gut);font-size:clamp(44px,min(8.2vw,14vh),calc(118px*var(--k)));font-weight:600;letter-spacing:-.055em;line-height:.97;color:var(--alpine)}
-.ucta h2 .l{display:block}
-.ucta h2 .l2{padding-left:clamp(40px,12vw,180px)}
-.ucta h2 .l3{padding-left:clamp(80px,24vw,360px)}
-.ucta .cmeta{position:absolute;top:calc(150px*var(--k));right:var(--gutr);display:grid;grid-template-columns:auto auto;column-gap:calc(32px*var(--k));line-height:1.9}
-.ucta .act{position:absolute;bottom:clamp(28px,7vh,calc(72px*var(--k)));right:var(--gutr);width:calc(350px*var(--k));display:flex;flex-direction:column;gap:calc(12px*var(--k))}
-.ucta .act b{font-size:calc(21px*var(--k));font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.uxa .mono,.ucta .mono{font-family:var(--mono);font-size:calc(11px*var(--k));line-height:1.5;letter-spacing:.08em;text-transform:uppercase}
 @media (max-width:1023px) and (min-width:761px){
   .uxa .al .tx{padding-left:28px;padding-right:28px}
   .uxa .al h2{font-size:clamp(22px,3.4vw,34px)}
-  .ucta .cmeta{top:auto;bottom:clamp(28px,7vh,72px);left:var(--gut);right:auto}
+  .uxa .al .expect>div{grid-template-columns:1fr;gap:2px;padding:clamp(8px,1.4vh,14px) 0}
+  .uxa .al .expect dt,.uxa .al .expect dd{font-size:clamp(14px,1.9vh,16px)}
 }
 @media (max-width:760px){
   .uxa .al{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(64px,1fr) auto auto minmax(56px,.8fr)}
@@ -313,38 +313,49 @@ footer .frow p{color:var(--soft)}
   .uxa .al .tx1{padding-top:14px}
   .uxa .al .tx2{padding-right:20px;border-top:0}
   .uxa .al h2{text-align:left;align-self:auto;font-size:clamp(21px,6.2vw,28px);max-width:none}
-  .uxa .al .tx>.mono{display:none}
-  .uxa .al .tx2 p{font-size:15px}
-  .uxa .al .row{grid-template-columns:76px 1fr;gap:10px;padding:6px 0}
-  .uxa .al .row b{font-size:14px}
-  .ucta .stage-lab,.ucta .cmeta{display:none}
-  .ucta h2{top:104px;font-size:clamp(40px,13vw,60px)}
-  .ucta h2 .l2{padding-left:12vw}.ucta h2 .l3{padding-left:24vw}
-  .ucta .act{left:20px;right:20px;width:auto;bottom:max(28px,env(safe-area-inset-bottom))}
+  .uxa .al .expect>div{grid-template-columns:104px 1fr;gap:10px;padding:10px 0}
+  .uxa .al .expect dt,.uxa .al .expect dd{font-size:15px}
+  .uxa .al .tx1{gap:16px}
+  .uxa .al .tx2{gap:8px}
 }
-@media (max-width:760px) and (max-height:700px){.uxa .al .tx2>p{display:none}.uxa .al .row{padding:4px 0}}
+@media (max-width:760px) and (max-height:700px){.uxa .al .tx{padding-top:10px;padding-bottom:10px;gap:8px}.uxa .al h2{font-size:21px}.uxa .al .expect dt,.uxa .al .expect dd{font-size:14px}.uxa .al .expect>div{padding:7px 0}.uxa .al .tx1{gap:12px}.uxa .al .partner{gap:6px}}
 @media (max-height:520px) and (orientation:landscape){
   .uxa .uxa-st,.ucta .ucta-st{min-height:0}
-  .uxa .al .tx2>p,.uxa .al .tx>.mono{display:none}.uxa .al h2{font-size:clamp(15px,3.8vh,20px)}.uxa .al .tx{padding-top:12px;padding-bottom:12px}.uxa .al .tx1{padding-top:76px}.uxa .al .row{padding:2px 0}.uxa .al .row b{font-size:13px}
-  .ucta h2{top:64px;font-size:min(6.5vw,13vh)}.ucta .stage-lab,.ucta .cmeta{display:none}.ucta .act{bottom:20px;gap:8px}
+  .uxa .al .partner{display:none}.uxa .al h2{font-size:clamp(15px,3.8vh,20px)}.uxa .al .tx{padding-top:12px;padding-bottom:12px}.uxa .al .tx1{padding-top:76px}  .ucta h2{font-size:min(6.5vw,13vh)}.ucta .cbody{bottom:20px;gap:8px}.ucta .cstats{display:none}
 }
 .uxa{z-index:1}
 @media(max-width:719px){.rail,.mark{display:none}}
 @media (max-width:760px){.uxa .al .tx1{padding-top:28px}.uxa .al .tx2{padding-bottom:28px}}
 @media (max-width:760px){
   .ucta{margin-top:calc(-1*var(--h,100svh))}
-  .ucta .ucta-st{height:auto;min-height:0;display:flex;flex-direction:column;gap:40px;padding:104px 20px max(28px,env(safe-area-inset-bottom))}
-  .ucta h2,.ucta .act{position:relative;top:auto;right:auto;bottom:auto;left:auto}
-  .ucta .act b{font-size:clamp(16px,4.6vw,21px)}
 }
 /* the Apply card: the summit photo, white type */
 .ucta{height:auto;margin-bottom:var(--in)}
 .ucta .ucta-st{position:relative;color:#fff;background:#3b3550}
 .ucta .ucta-st>img{object-position:center 62%}
-.ucta .ucta-st::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,12,24,.42),rgba(14,12,24,.12) 42%,rgba(14,12,24,.55));pointer-events:none}
+.ucta .ucta-st::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,12,24,.4),rgba(14,12,24,0) 28%,rgba(14,12,24,0) 45%,rgba(14,12,24,.62));pointer-events:none}
+/* One block, read top to bottom: when it starts, the deadline, the button. The trail readouts
+   sit in a thin strip along the top; their numbers roll in (see useClimbReadouts). */
+.ucta .ctop{position:absolute;top:calc(84px*var(--k));left:var(--gut);right:var(--gutr);display:flex;justify-content:space-between;align-items:baseline;gap:12px 28px;flex-wrap:wrap;color:rgba(255,255,255,.88)}
+.ucta .cstats{display:grid;grid-template-columns:repeat(3,auto);column-gap:calc(32px*var(--k))}
+.ucta .cstats>span{display:flex;flex-direction:column;gap:2px}
+.ucta .cstats i{font-style:normal;color:rgba(255,255,255,.6)}
+.ucta .cbody{position:absolute;left:var(--gut);right:var(--gutr);bottom:clamp(28px,7vh,calc(72px*var(--k)));display:flex;flex-direction:column;align-items:flex-start;gap:calc(14px*var(--k))}
+.ucta h2{max-width:12ch;font-size:clamp(40px,min(6.6vw,12vh),calc(96px*var(--k)));font-weight:600;letter-spacing:-.045em;line-height:1;color:#fff;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.22)}
+.ucta .cdead{font-size:clamp(16px,calc(19px*var(--k)),22px);font-weight:500;line-height:1.35;color:rgba(255,255,255,.94)}
+.ucta .crow{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:calc(6px*var(--k))}
+.ucta .ccount{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
+.ucta .sq{width:8px;height:8px;background:#7fa2ff;display:inline-block;flex:none}
+.ucta .mono{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:760px){
+  .ucta .ucta-st{height:auto;min-height:min(86svh,680px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:84px 20px max(28px,env(safe-area-inset-bottom))}
+  .ucta .ctop,.ucta .cbody{position:relative;top:auto;left:auto;right:auto;bottom:auto}
+  .ucta .ctop{flex-direction:column;gap:14px}
+  .ucta .cstats{column-gap:24px}
+  .ucta h2{font-size:clamp(40px,12.5vw,56px)}
+}
 .ucta .ucta-st>:not(img){z-index:1}
-.ucta h2,.ucta .act b{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.22)}
-.ucta .stage-lab,.ucta .cmeta,.ucta .act .mono{color:rgba(255,255,255,.86)}
 footer .flogo{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:var(--rs);color:var(--ink)}
 footer .flogo:hover{background:rgba(20,23,18,.06)}
 footer .flogo svg{width:22px;height:22px}

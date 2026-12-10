@@ -1,14 +1,30 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { box, onFrame } from "@/lib/frame";
-import { APPLY_URL } from "@/lib/content";
+import { ApplyButton } from "../ApplyButton";
+import { useClimbReadouts } from "@/hooks/useClimbReadouts";
+import { useDecodeIn } from "@/hooks/useDecodeIn";
+import { Photo } from "../Photo";
 
-const ROWS: [string, string][] = [
-  ["Format", "24-hour design competition"],
-  ["When", "January 9–10, 2027"],
-  ["Who", "80 participants · teams of 4"],
-  ["Apply by", "December 26, 2026 · 11:59 PM PT"],
+// From the UXathon 2027 posters. The date, the deadline, the 24 hours and the judges are already
+// in the hero and on the Apply card, so About only adds what's new: how it works and what you gain.
+const EXPECT: [string, string][] = [
+  ["Teams", "Collaborate with passionate peers on the design challenge."],
+  ["Mentorship", "Designers, researchers and PMs from industry guide you as you work."],
+  ["What you gain", "Build your portfolio, grow your network, sharpen your UX/UI skills and compete for prizes."],
 ];
+
+/** A mono label that decodes in: screen readers get the plain text, the moving copy is visual only. */
+function Dec({ children }: { children: string }) {
+  return (
+    <span className="mono lab">
+      <span className="sr-only">{children}</span>
+      <span className="dec" aria-hidden="true">
+        {children}
+      </span>
+    </span>
+  );
+}
 
 const cl = (v: number) => Math.min(1, Math.max(0, v));
 const ez = (t: number) => 1 - Math.pow(1 - cl(t), 3);
@@ -41,6 +57,7 @@ function stepBack(st: HTMLElement, dim: HTMLElement, s: number, total: number, H
 export function About() {
   const ref = useRef<HTMLElement>(null);
   useScale(ref);
+  useDecodeIn(ref, ".al .dec", ".al .tx2");
 
   useEffect(() => {
     const sec = ref.current!;
@@ -134,30 +151,49 @@ export function About() {
         <div className="al">
           <div />
           <div className="tx tx1">
-            <span className="mono" style={{ color: "var(--mute)" }}>
-              Meadow · 610 m
-            </span>
-            <h2 id="uxa-h">24 hours to take on a real design challenge and build something you’re proud to show.</h2>
+            <div className="t1">
+              <Dec>What is UXathon?</Dec>
+              <h2 id="uxa-h">Team up and take one design challenge from first idea to final pitch.</h2>
+            </div>
+            <div className="partner">
+              <Dec>In partnership with</Dec>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/logos/thinkingbox.png" alt="Thinkingbox" width={319} height={64} />
+            </div>
           </div>
           <div className="tx tx2">
-            <p>Team up, take on a real brief with mentors beside you, and pitch your work to industry judges.</p>
-            <div>
-              {ROWS.map(([k, v]) => (
-                <div className="row" key={k}>
-                  <span className="mono" style={{ color: "var(--mute)" }}>
-                    {k}
-                  </span>
-                  <b>{v}</b>
+            <Dec>What to expect</Dec>
+            <dl className="expect">
+              {EXPECT.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
           <div />
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="uph"><img src="/img/uxa/streak-sky.jpg" alt="A motion-blurred sky over a meadow" /></div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="uph"><img src="/img/uxa/streak-meadow.jpg" alt="Motion-blurred meadow grass" /></div>
+        {/* sharp, high-resolution photos that drift slowly; the second one's sky moves too */}
+        <div className="uph">
+          <div className="uimg">
+            <div className="ulayer">
+              <Photo name="about-1" alt="Snowy peaks above a rocky glacial valley in the sun" position="center 55%" sizes="(max-width: 760px) 100vw, 55vw" />
+            </div>
+          </div>
+        </div>
+        <div className="uph">
+          <div className="uimg">
+            <div className="ulayer">
+              <Photo name="about-2" alt="A snowy mountain face above a glacial lake" position="center 18%" sizes="(max-width: 760px) 100vw, 55vw" />
+              {/* wisps of cloud drifting across the sky only (masked off above the ridge) */}
+              <div className="usky" aria-hidden="true">
+                <i />
+                <i />
+              </div>
+            </div>
+          </div>
+        </div>
         <div className="udim" />
       </div>
       <div className="uanchor" id="about" style={{ top: "50vh" }} />
@@ -168,7 +204,9 @@ export function About() {
 /** The Apply card: slides up over About, then the footer. */
 export function Climb() {
   const ref = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   useScale(ref);
+  useClimbReadouts(stage);
 
   // On phones the card is only as tall as its content; it overlaps About by exactly its own height.
   useEffect(() => {
@@ -181,7 +219,7 @@ export function Climb() {
 
   return (
     <section className="ucta" ref={ref} data-name="Apply" data-alt="3000" data-place="Summit" aria-labelledby="ucta-h">
-      <div className="ucta-st">
+      <div className="ucta-st" ref={stage}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/img/uxa/summit-1920.webp"
@@ -190,29 +228,36 @@ export function Climb() {
           alt="Footprints in the snow leading up a ridge to the summit at dawn"
           loading="lazy"
         />
-        <span className="stage-lab mono">Mountains · 2,610 m +</span>
-        <h2 id="ucta-h">
-          <span className="l">Your climb</span>
-          <span className="l l2">starts</span>
-          <span className="l l3">January 9.</span>
-        </h2>
-        <div className="mono cmeta" aria-hidden="true">
-          <span>Elev:</span>
-          <span>2,610 m</span>
-          <span>Conditions:</span>
-          <span>Clear</span>
-          <span>Trail 001:</span>
-          <span>Complete</span>
-        </div>
-        <div className="act">
-          <span className="mono" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <i className="sq" />
-            Applications close
+        {/* a thin strip of trail readouts; their values roll in (aria-hidden: decoration) */}
+        <div className="ctop mono" aria-hidden="true">
+          <span className="cplace" data-roll="Mountains">
+            Mountains
           </span>
-          <b>December 26, 2026 · 11:59 PM PT</b>
-          <a className="ubtn" href={APPLY_URL} style={{ alignSelf: "flex-start" }}>
-            Apply now <span aria-hidden="true">→</span>
-          </a>
+          <span className="cstats">
+            <span>
+              <i>Elev</i>
+              <span data-roll="2,610 m">2,610 m</span>
+            </span>
+            <span>
+              <i>Conditions</i>
+              <span data-roll="Clear">Clear</span>
+            </span>
+            <span>
+              <i>Trail 001</i>
+              <span data-roll="Complete">Complete</span>
+            </span>
+          </span>
+        </div>
+        <div className="cbody">
+          <h2 id="ucta-h">Your climb starts January 9.</h2>
+          <p className="cdead">Applications close December 26, 2026 at 11:59 PM PT.</p>
+          <div className="crow">
+            <ApplyButton />
+            <span className="ccount mono" aria-hidden="true">
+              <i className="sq" />
+              <span data-countdown="" />
+            </span>
+          </div>
         </div>
       </div>
       <div className="uanchor" id="apply" style={{ top: 0 }} />

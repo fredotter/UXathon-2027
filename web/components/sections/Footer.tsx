@@ -8,9 +8,8 @@ export function Footer() {
     <footer>
       <div className="g">
         <div className="all frow">
-          {/* a plain link to the page itself, so it reloads from the top (next/link would not reload) */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="flogo" href="/" aria-label="UBC UX Hub, reload the page">
+          {/* the UX Hub logo leads to the club's main site */}
+          <a className="flogo" href="https://www.ubcuxhub.ca/" aria-label="UBC UX Hub website">
             <Logo />
           </a>
           <nav aria-label="Footer">

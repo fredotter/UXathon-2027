@@ -16,8 +16,8 @@
 - **Phone first.** Most visitors are on phones.
 - **Swiss grid.** Base unit L = 24px. Columns 4 / 6 / 12 at <720 / 720 / 1100px. Vertical spacing in whole multiples of L.
 - **Shape.** Everything is rounded: cards 16px, inner elements and buttons 12px. No pill shapes anywhere.
-- **One style per component.** Every Apply button is identical: light frosted glass `rgba(250,250,246,.74)` + backdrop blur + 1px white border + soft shadow, dark (ink) Geist 500 16px, 12px radius, label "Apply now →". No dark or black Apply buttons. The one exception is the nav's Apply, which is a chip of the bar like the reference's white chips: same label, near-solid white with dark text, and the crumb's 44px height, 10px radius and 14px type. One glass style for cards.
-- **Type.** Geist only (Geist Mono for small figures). Sentence case. No all-caps letter-spaced labels. No number tags like 01/04.
+- **One style per component.** Every Apply button is identical: blue glass `rgba(50,93,196,.82)` + backdrop blur + 1px white border, white Geist 500 16px, 44px tall, 12px radius, label "Apply now →". The nav has no Apply button; Apply lives in the hero and on the Apply card. One glass style for cards.
+- **Type.** Geist only (Geist Mono for small figures). Sentence case. No all-caps letter-spaced labels, except the small Geist Mono labels in About (What is UXathon?, In partnership with, What to expect) and on the Apply card (Mountains, Elev, Conditions, Trail 001 and the countdown), whose values roll through random characters before settling. Never separate their parts with dots. No number tags like 01/04.
 - **Copy.** One direct sentence per idea, and the reader always knows the next step. No "x. y. z." fragments. Fewer words, more visual. Never invent facts (dates, venue, team size, pitch length, audience).
 - **No** dot separators, striped dividers, click or hover pop-ups, or preview/intro screens.
 - **Motion** uses real spring physics (the `spring()` helper: a damped spring that overshoots slightly and settles). The reference is a portfolio where the next card pushes up from below, blurred, then settles, and nav labels roll letter by letter.
@@ -26,8 +26,8 @@
 ## Motion inventory (keep all of it)
 
 - **Hero entrance:** the card slides up blurred and settles, words come into focus one by one, the judge logo circles start stacked and spring apart, then the nav rolls in.
-- **Nav:** logo + breadcrumb of the current section (letters roll when it changes) + dropdown menu + Apply. The pill springs to its new width.
-- **In-page links:** a page-change transition. The old page and the nav cut to one solid page colour (no blur, no tint). The target section's card slides up from below with a spring, exactly as it looks at rest (its photo is never hidden or faded), then the cover lifts. The nav re-forms last: the bar opens out of a thin strip, the logo and crumb drop in from above, and the Apply chip pops in.
+- **Nav:** logo + breadcrumb of the current section (letters roll when it changes) + dropdown menu (no Apply button). The pill springs to its new width.
+- **In-page links:** a page-change transition. The old page and the nav cut to one solid page colour (no blur, no tint). The target section's card slides up from below with a spring, exactly as it looks at rest (its photo is never hidden or faded), then the cover lifts. The nav re-forms last: the bar opens out of a thin strip, then the logo and crumb drop in from above.
 - **Cards entering view** spring up into place.
 - **Day card** scales from .86 to 1 as it scrolls in.
 - **Altitude rail** (right edge) shows only while scrolling and hides 450ms after scrolling stops.
@@ -37,7 +37,9 @@
   - Best research: contour lines breathe; a dot walks one contour.
   - Best visual design: sun of horizontal lines that rise and thin out continuously. No horizon line.
   - People's choice: three engraved ropes that sway.
-- **Apply card** slides over the pinned summit, which scales down and darkens.
+- **About** (pinned card, content from the UXathon 2027 posters): only what the hero and Apply card don't already say: "What is UXathon?" (one heading) with the Thinkingbox logo top right; "What to expect" (Teams, Mentorship, What you gain) bottom left. No dates, deadline or "24 hours" here. Its two photos grow out of their corner cells and drift slowly; thin clouds drift across the second photo's sky, masked off above the ridge (`scripts/sky-mask.mjs`, `scripts/clouds.mjs`). The mono labels decode in.
+- **Apply card** slides over About. One block at the bottom: "Your climb starts January 9.", the deadline, then Apply with a live countdown beside it. A thin strip of trail readouts runs along the top.
+- **Footer:** the UX Hub logo links to the club site, https://www.ubcuxhub.ca/.
 - **Bottom progressive blur:** a fixed 4-layer blur strip at the bottom edge. It fades out whenever a pinned scene's caption or progress bar, or the footer, reaches the bottom edge, so text and status bars are never blurred.
 
 ## Content still to come from Arthur

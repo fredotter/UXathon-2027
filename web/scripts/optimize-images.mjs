@@ -16,6 +16,9 @@ const sets = {
   glacier: { file: "glacier.jpg", widths: [640, 1125] },
   summit: { file: "summit.jpg", widths: [640, 1125] },
   trail: { file: "trail.jpg", widths: [640, 1125] },
+  // About photos: sharp and large, since each fills half a wide screen and drifts slightly zoomed in
+  "about-1": { file: "about-1.jpg", widths: [828, 1600, 2400, 3200], hq: true },
+  "about-2": { file: "about-2.jpg", widths: [828, 1600, 2400, 3024], hq: true },
   ...Object.fromEntries(
     Array.from({ length: 9 }, (_, i) => [`p${i + 1}`, { file: `people/p${i + 1}.jpg`, widths: [320, 640] }]),
   ),
@@ -31,13 +34,14 @@ const fresh = async (from, to) => {
 
 await mkdir(out, { recursive: true });
 let made = 0;
-for (const [name, { file, widths }] of Object.entries(sets)) {
+for (const [name, { file, widths, hq }] of Object.entries(sets)) {
   const input = path.join(src, file);
   for (const w of widths) {
+    // `hq` photos are film scans whose grain and fine detail blur at the usual settings
     for (const [ext, opts] of [
-      ["avif", { quality: 55 }],
-      ["webp", { quality: 78 }],
-      ["jpg", { quality: 82, mozjpeg: true }],
+      ["avif", { quality: hq ? 72 : 55 }],
+      ["webp", { quality: hq ? 90 : 78 }],
+      ["jpg", { quality: hq ? 90 : 82, mozjpeg: true }],
     ]) {
       const target = path.join(out, `${name}-${w}.${ext}`);
       if (await fresh(input, target)) continue;

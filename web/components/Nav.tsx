@@ -1,6 +1,5 @@
 "use client";
 import { memo, useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { ApplyButton } from "./ApplyButton";
 import { NavLogo } from "./NavLogo";
 import { SECTIONS } from "@/lib/content";
 import { box, onFrame } from "@/lib/frame";
@@ -35,63 +34,12 @@ export function Nav() {
   const navRef = useRef<HTMLElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const crumbRef = useRef<HTMLButtonElement>(null);
-  const applyRef = useRef<HTMLSpanElement>(null);
-  const applyMotion = useRef({ position: 0, velocity: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string>(FIRST);
-  const [showApply, setShowApply] = useState(false);
 
-  useLayoutEffect(() => {
-    const hero = document.getElementById("top");
-    if (!hero) return;
-    let pastHero = false;
-    const update = ({ moved, y }: { moved: boolean; y: number }) => {
-      if (!moved) return;
-      const b = box(hero);
-      const next = b.top + b.height - y <= 0;
-      if (next === pastHero) return;
-      pastHero = next;
-      if (!next && applyRef.current?.contains(document.activeElement)) {
-        crumbRef.current?.focus({ preventScroll: true });
-      }
-      setShowApply(next);
-    };
-    update({ moved: true, y: scrollY });
-    return onFrame(update);
-  }, []);
 
-  useLayoutEffect(() => {
-    const slot = applyRef.current!;
-    const buttonWidth = (slot.firstElementChild as HTMLElement).offsetWidth;
-    const motion = applyMotion.current;
-    const target = Number(showApply);
-    const draw = (position: number, velocity: number) => {
-      motion.position = position;
-      motion.velocity = velocity;
-      slot.style.width = `${Math.max(0, position) * buttonWidth}px`;
-      slot.style.setProperty("--apply-x", `${(position - 1) * 10}px`);
-      slot.style.setProperty("--apply-opacity", String(cl(position * 1.4)));
-    };
-    const settle = () => {
-      slot.style.removeProperty("width");
-      slot.style.removeProperty("--apply-x");
-      slot.style.removeProperty("--apply-opacity");
-    };
-    if (prefersReducedMotion() || motion.position === target) {
-      draw(target, 0);
-      settle();
-      return;
-    }
-    draw(motion.position, motion.velocity);
-    return spring(motion.position, target, draw, {
-      ...NAVIGATION_SPRING,
-      velocity: motion.velocity,
-      done: settle,
-    });
-  }, [showApply]);
-
-  // Entrance and breadcrumb motion share the same spring as the Apply slot.
+  // Entrance and breadcrumb motion share one spring.
   useEffect(() => {
     const nav = navRef.current!,
       crumb = crumbRef.current!,
@@ -102,7 +50,7 @@ export function Nav() {
       cur: string = FIRST,
       stopW: (() => void) | null = null;
 
-    // Resize the crumb itself, so it can move alongside the independent Apply slot.
+    // Resize the crumb itself.
     const resizeTo = (fn: () => void) => {
       const w0 = crumb.getBoundingClientRect().width;
       stopW?.();
@@ -169,15 +117,14 @@ export function Nav() {
       : onHeroEntrance((t0) => s.after(Math.max(0, 620 - (performance.now() - t0)), navIn));
 
     // Page changes, as in the reference: the nav cuts away with the old page, then re-forms in
-    // three overlapping beats once the new page has settled:
+    // two overlapping beats once the new page has settled:
     //   1. the bar opens out of a thin strip (60% wide) to full height and width,
     //   2. the left group (logo, crumb) drops in from above as it fades in,
-    //   3. the Apply chip pops in from its centre with a little overshoot.
     // The bar keeps its frosted colour throughout (see globals.css). Styles exist only while
     // `.forming` is on; at rest nothing is added to the nav.
     let hidden = false,
       forming: ReturnType<typeof scheduler> | null = null;
-    const FORM_VARS = ["--pill-t", "--pill-l", "--nav-drop", "--nav-drop-o", "--nav-chip", "--nav-chip-o"];
+    const FORM_VARS = ["--pill-t", "--pill-l", "--nav-drop", "--nav-drop-o"];
     const pill = (p: number) => {
       nav.style.setProperty("--pill-t", `${(Math.max(0, 1 - (0.14 + 0.86 * p)) * 50).toFixed(2)}%`);
       nav.style.setProperty("--pill-l", `${(Math.max(0, 1 - (0.6 + 0.4 * p)) * 50).toFixed(2)}%`);
@@ -185,10 +132,6 @@ export function Nav() {
     const drop = (q: number) => {
       nav.style.setProperty("--nav-drop", `${((1 - q) * -12).toFixed(2)}px`);
       nav.style.setProperty("--nav-drop-o", cl(q * 1.6).toFixed(3));
-    };
-    const chip = (c: number) => {
-      nav.style.setProperty("--nav-chip", Math.max(0, c).toFixed(4));
-      nav.style.setProperty("--nav-chip-o", cl((c - 0.25) * 3).toFixed(3));
     };
     const stopForming = () => {
       forming?.dispose();
@@ -213,14 +156,11 @@ export function Nav() {
       forming = f;
       pill(0);
       drop(0);
-      chip(0);
       nav.classList.add("forming");
-      let left = 3;
+      let left = 2;
       const finish = () => --left === 0 && stopForming();
       f.spring(0, 1, pill, { k: 260, c: 26, done: finish });
       f.after(120, () => f.spring(0, 1, drop, { k: 300, c: 26, done: finish }));
-      // the chip pops quickly from a small seed, like the reference's icons
-      f.after(190, () => f.spring(0.25, 1, chip, { k: 520, c: 27, done: finish }));
     };
     addEventListener("nav:hide", hideNav);
     addEventListener("nav:show", showNav);
@@ -305,9 +245,6 @@ export function Nav() {
           <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <span className="nav-apply" ref={applyRef} inert={!showApply}>
-        <span className="nav-apply-inner"><ApplyButton /></span>
-      </span>
       <div className="menu" id="menu" ref={menuRef} hidden={!open}>
         {SECTIONS.map((sec) => (
           <a
