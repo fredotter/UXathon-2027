@@ -255,7 +255,7 @@ footer .frow p{color:var(--soft)}
 .uxa,.ucta{--k:1;--gut:clamp(20px,4vw,calc(40px*var(--k)));--gutr:clamp(20px,6vw,calc(80px*var(--k)));--uink:#13201A;--upaper:#F1F2EC;--alpine:#1C2F3E;--mute:#5B6359;--blue:#325DC4;--mono:var(--font-geist-mono),'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);position:relative;margin:var(--in) var(--in) 0}
 .uxa *,.ucta *{box-sizing:border-box}
 .uxa h2,.uxa p,.ucta h2,.ucta p{margin:0;max-width:none;text-shadow:none}
-.uxa{height:300svh}
+.uxa{height:360svh;--sx0:.5}
 .uxa .uxa-st,.ucta .ucta-st{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;border-radius:var(--r);transform-origin:50% 30%;will-change:transform}
 .uxa .uxa-st{background:var(--paper);color:var(--uink);box-shadow:inset 0 0 0 1px var(--line),0 -12px 40px rgba(20,23,18,.10)}
 /* the About grid */
@@ -277,8 +277,10 @@ footer .frow p{color:var(--soft)}
 .uxa .al .expect dt{font-size:clamp(15px,2.1vh,calc(18px*var(--k)));font-weight:500;letter-spacing:-.01em}
 .uxa .al .expect dd{margin:0;font-size:clamp(15px,2.1vh,calc(18px*var(--k)));line-height:1.4;color:#3a4038}
 
-.uxa .uph{position:absolute;overflow:hidden;transform-origin:0 0;will-change:transform,opacity;opacity:0}
-.uxa .uph .uimg{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.uxa .uph{position:absolute;overflow:hidden;transform-origin:0 0;will-change:transform,opacity;opacity:0;transform:scaleX(var(--sx0))}
+.uxa .uph .uimg{position:absolute;inset:0;transform-origin:0 0;will-change:transform;transform:scaleX(calc(1/var(--sx0)))}
+/* the second photo grows out of the right-hand cell */
+.uxa .uph+.uph,.uxa .uph+.uph .uimg{transform-origin:100% 0}
 .uxa .uph .ulayer,.uxa .uph picture{position:absolute;inset:0;display:block}
 /* each photo drifts slowly so the scene feels alive; the two move out of step */
 .uxa .uph .ulayer{animation:udrift 18s ease-in-out infinite alternate;will-change:transform}
@@ -359,3 +361,19 @@ footer .flogo{display:grid;place-items:center;width:44px;height:44px;margin-left
 footer .flogo:hover{background:rgba(20,23,18,.06)}
 footer .flogo svg{width:22px;height:22px}
 footer .frow nav{margin-right:auto}
+/* About photos on the scroll itself (Chrome, Edge, Safari 26+): no script runs per frame, so they can't
+   fall behind the card. They fade in while the card slides up, then grow once it has pinned. */
+@supports (animation-timeline:view()){
+  .uxa.sdt{view-timeline:--about block}
+  .uxa.sdt .uph{animation:ufade linear both,ugrow cubic-bezier(.22,1,.36,1) both;animation-timeline:--about,--about;animation-range:cover 30vh cover 90vh,cover 100vh cover 170vh}
+  .uxa.sdt .uph .uimg{animation:ucounter cubic-bezier(.22,1,.36,1) both;animation-timeline:--about;animation-range:cover 100vh cover 170vh}
+}
+@keyframes ufade{from{opacity:0}to{opacity:1}}
+@keyframes ugrow{from{transform:scaleX(var(--sx0))}to{transform:none}}
+@keyframes ucounter{from{transform:scaleX(calc(1/var(--sx0)))}to{transform:none}}
+@media (max-width:760px){.uxa{--sx0:.25}}
+@media (prefers-reduced-motion:reduce){.uxa .uph{opacity:1;transform:none;animation:none!important}.uxa .uph .uimg{transform:none;animation:none!important}}
+/* "See what you get": a soft light halo keeps it readable over sky, cloud and grass */
+.hin .tlink{text-shadow:0 0 2px rgba(250,250,246,.95),0 0 10px rgba(250,250,246,.9),0 0 22px rgba(250,250,246,.7)}
+.hin .tlink u{border-bottom-width:2px;box-shadow:0 2px 6px -1px rgba(250,250,246,.9)}
+.hin .tlink i{background:rgba(250,250,246,.7);box-shadow:0 0 12px rgba(250,250,246,.85)}

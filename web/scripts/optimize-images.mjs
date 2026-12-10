@@ -17,8 +17,8 @@ const sets = {
   summit: { file: "summit.jpg", widths: [640, 1125] },
   trail: { file: "trail.jpg", widths: [640, 1125] },
   // About photos: sharp and large, since each fills half a wide screen and drifts slightly zoomed in
-  "about-1": { file: "about-1.jpg", widths: [828, 1600, 2400, 3200], hq: true },
-  "about-2": { file: "about-2.jpg", widths: [828, 1600, 2400, 3024], hq: true },
+  "about-1": { file: "about-1.jpg", widths: [828, 1600, 2400], hq: true },
+  "about-2": { file: "about-2.jpg", widths: [828, 1600, 2400], hq: true },
   ...Object.fromEntries(
     Array.from({ length: 9 }, (_, i) => [`p${i + 1}`, { file: `people/p${i + 1}.jpg`, widths: [320, 640] }]),
   ),

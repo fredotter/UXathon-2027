@@ -8,10 +8,12 @@ type Props = {
   sizes?: string;
   /** hero only: load eagerly with high priority. Everything else lazy-loads. */
   priority?: boolean;
+  /** load right away (normal priority): for photos that appear the moment the hero is scrolled */
+  eager?: boolean;
 };
 
 /** Responsive photo (AVIF → WebP → JPEG) that fills its positioned parent like `background-size: cover`. */
-export function Photo({ name, alt, position = "center", sizes = "100vw", priority = false }: Props) {
+export function Photo({ name, alt, position = "center", sizes = "100vw", priority = false, eager = false }: Props) {
   return (
     <picture>
       <source type="image/avif" srcSet={srcSet(name, "avif")} sizes={sizes} />
@@ -22,7 +24,7 @@ export function Photo({ name, alt, position = "center", sizes = "100vw", priorit
         srcSet={srcSet(name, "jpg")}
         sizes={sizes}
         alt={alt}
-        loading={priority ? "eager" : "lazy"}
+        loading={priority || eager ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
         style={position === "center" ? undefined : { objectPosition: position }}
