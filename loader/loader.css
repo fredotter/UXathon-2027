@@ -1,5 +1,5 @@
 /* UXathon 2027 loading animation */
-:root{--mono:'Geist Mono',ui-monospace,monospace}
+#loader{--mono:var(--font-geist-mono,'Geist Mono'),ui-monospace,monospace}
 #loader{position:fixed;inset:0;z-index:100;overflow:hidden}
 #loader .focus{position:absolute;inset:0}
 #loader .bg{position:absolute;inset:0;background:#FFFFFF}

@@ -15,122 +15,135 @@ import { markHeroEntrance } from "@/lib/entrance";
 export function useHeroEntrance(cardRef: RefObject<HTMLElement | null>, stmtRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const html = document.documentElement;
-    const card = cardRef.current!,
-      stmt = stmtRef.current!;
-    if (prefersReducedMotion()) {
+    // While the loading animation plays, hold the hero in its start state; begin when it reveals.
+    const loading = !!document.getElementById("loader") && html.dataset.loader !== "revealed" && html.dataset.loader !== "done";
+    if (!loading) return run();
+    let cleanup: (() => void) | undefined;
+    const go = () => (cleanup = run());
+    document.addEventListener("loader:reveal", go, { once: true });
+    return () => {
+      document.removeEventListener("loader:reveal", go);
+      cleanup?.();
+    };
+
+    function run(): (() => void) | undefined {
+      const card = cardRef.current!,
+        stmt = stmtRef.current!;
+      if (prefersReducedMotion()) {
+        html.classList.remove("entering");
+        return;
+      }
+      const s = scheduler();
+      const pre0 = stmt.previousElementSibling!.previousElementSibling as HTMLElement; // "UBC UX Hub presents"
+      const h1 = stmt.previousElementSibling as HTMLElement;
+      const hact = stmt.nextElementSibling as HTMLElement;
+      const lead = hact.nextElementSibling as HTMLElement;
+      const ws = [...stmt.querySelectorAll<HTMLElement>(".w8")];
+      const jl = [...stmt.querySelectorAll<HTMLElement>(".jl span")];
+
+      ws.forEach((w) => {
+        w.style.opacity = "0";
+        w.style.filter = "blur(8px)";
+      });
+      [pre0, h1, hact, lead, ...jl].forEach((el) => (el.style.opacity = "0"));
+      card.style.transform = "translateY(70vh)";
+      card.style.filter = "blur(10px)";
       html.classList.remove("entering");
-      return;
-    }
-    const s = scheduler();
-    const pre0 = stmt.previousElementSibling!.previousElementSibling as HTMLElement; // "UBC UX Hub presents"
-    const h1 = stmt.previousElementSibling as HTMLElement;
-    const hact = stmt.nextElementSibling as HTMLElement;
-    const lead = hact.nextElementSibling as HTMLElement;
-    const ws = [...stmt.querySelectorAll<HTMLElement>(".w8")];
-    const jl = [...stmt.querySelectorAll<HTMLElement>(".jl span")];
+      markHeroEntrance(); // the nav rolls in after
 
-    ws.forEach((w) => {
-      w.style.opacity = "0";
-      w.style.filter = "blur(8px)";
-    });
-    [pre0, h1, hact, lead, ...jl].forEach((el) => (el.style.opacity = "0"));
-    card.style.transform = "translateY(70vh)";
-    card.style.filter = "blur(10px)";
-    html.classList.remove("entering");
-    markHeroEntrance(); // the nav rolls in after
+      // text resolves out of a blur, like a camera finding focus
+      const blurIn = (el: HTMLElement, d: number) =>
+        s.after(d, () =>
+          s.spring(
+            0,
+            1,
+            (p) => {
+              const q = cl(p);
+              el.style.opacity = cl(p * 1.2).toFixed(3);
+              el.style.filter = q < 0.995 ? `blur(${((1 - q) * 10).toFixed(1)}px)` : "";
+              el.style.transform = `translateY(${((1 - p) * 12).toFixed(1)}px)`;
+            },
+            {
+              k: 120,
+              c: 18,
+              done: () => {
+                el.style.opacity = "";
+                el.style.filter = "";
+                el.style.transform = "";
+              },
+            },
+          ),
+        );
 
-    // text resolves out of a blur, like a camera finding focus
-    const blurIn = (el: HTMLElement, d: number) =>
-      s.after(d, () =>
+      const raf = requestAnimationFrame(() =>
         s.spring(
-          0,
           1,
+          0,
           (p) => {
-            const q = cl(p);
-            el.style.opacity = cl(p * 1.2).toFixed(3);
-            el.style.filter = q < 0.995 ? `blur(${((1 - q) * 10).toFixed(1)}px)` : "";
-            el.style.transform = `translateY(${((1 - p) * 12).toFixed(1)}px)`;
+            card.style.transform = `translateY(${(p * 70).toFixed(2)}vh)`;
+            card.style.filter = p > 0.01 ? `blur(${Math.max(0, p * 10).toFixed(1)}px)` : "";
           },
           {
             k: 120,
-            c: 18,
+            c: 17,
             done: () => {
-              el.style.opacity = "";
-              el.style.filter = "";
-              el.style.transform = "";
+              card.style.transform = "";
+              card.style.filter = "";
             },
           },
         ),
       );
 
-    const raf = requestAnimationFrame(() =>
-      s.spring(
-        1,
-        0,
-        (p) => {
-          card.style.transform = `translateY(${(p * 70).toFixed(2)}vh)`;
-          card.style.filter = p > 0.01 ? `blur(${Math.max(0, p * 10).toFixed(1)}px)` : "";
-        },
-        {
-          k: 120,
-          c: 17,
-          done: () => {
-            card.style.transform = "";
-            card.style.filter = "";
-          },
-        },
-      ),
-    );
+      // The statement reads in order: "... industry judges", then the judges' company logos roll
+      // out one by one from beside "judges", then "in 24 hours", then everything underneath.
+      const logos = stmt.querySelector(".jl")!;
+      const before = ws.filter((w) => logos.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_PRECEDING);
+      const after = ws.filter((w) => !before.includes(w));
+      const WORD = 40; // between words
+      const LOGO = 140; // between logos
 
-    // The statement reads in order: "... industry judges", then the judges' company logos roll
-    // out one by one from beside "judges", then "in 24 hours", then everything underneath.
-    const logos = stmt.querySelector(".jl")!;
-    const before = ws.filter((w) => logos.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_PRECEDING);
-    const after = ws.filter((w) => !before.includes(w));
-    const WORD = 40; // between words
-    const LOGO = 140; // between logos
+      blurIn(pre0, 250);
+      blurIn(h1, 350);
+      before.forEach((w, i) => blurIn(w, 550 + i * WORD));
 
-    blurIn(pre0, 250);
-    blurIn(h1, 350);
-    before.forEach((w, i) => blurIn(w, 550 + i * WORD));
-
-    // Each logo starts tucked behind "judges" and rolls right into its slot, turning as it goes
-    // (rotation = distance / radius, so it reads as rolling rather than sliding).
-    const tLogos = 550 + before.length * WORD + 160;
-    const SLOT = 1.05; // em between logo centres (1.35em circle + border, overlapped by .5em)
-    const RADIUS = 0.775; // em
-    jl.forEach((c, i) =>
-      s.after(tLogos + i * LOGO, () =>
-        s.spring(
-          0,
-          1,
-          (p) => {
-            const x = -(i * SLOT + 0.7) * (1 - p);
-            const turn = (x / RADIUS) * (180 / Math.PI);
-            c.style.opacity = cl(p * 2.5).toFixed(3);
-            c.style.transform = `translateX(${x.toFixed(3)}em) rotate(${turn.toFixed(1)}deg)`;
-          },
-          {
-            k: 190,
-            c: 19,
-            done: () => {
-              c.style.transform = "";
-              c.style.opacity = "";
+      // Each logo starts tucked behind "judges" and rolls right into its slot, turning as it goes
+      // (rotation = distance / radius, so it reads as rolling rather than sliding).
+      const tLogos = 550 + before.length * WORD + 160;
+      const SLOT = 1.05; // em between logo centres (1.35em circle + border, overlapped by .5em)
+      const RADIUS = 0.775; // em
+      jl.forEach((c, i) =>
+        s.after(tLogos + i * LOGO, () =>
+          s.spring(
+            0,
+            1,
+            (p) => {
+              const x = -(i * SLOT + 0.7) * (1 - p);
+              const turn = (x / RADIUS) * (180 / Math.PI);
+              c.style.opacity = cl(p * 2.5).toFixed(3);
+              c.style.transform = `translateX(${x.toFixed(3)}em) rotate(${turn.toFixed(1)}deg)`;
             },
-          },
+            {
+              k: 190,
+              c: 19,
+              done: () => {
+                c.style.transform = "";
+                c.style.opacity = "";
+              },
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    const tAfter = tLogos + (jl.length - 1) * LOGO + 260;
-    after.forEach((w, i) => blurIn(w, tAfter + i * WORD));
-    const tBelow = tAfter + after.length * WORD + 120;
-    blurIn(hact, tBelow);
-    blurIn(lead, tBelow + 110);
+      const tAfter = tLogos + (jl.length - 1) * LOGO + 260;
+      after.forEach((w, i) => blurIn(w, tAfter + i * WORD));
+      const tBelow = tAfter + after.length * WORD + 120;
+      blurIn(hact, tBelow);
+      blurIn(lead, tBelow + 110);
 
-    return () => {
-      cancelAnimationFrame(raf);
-      s.dispose();
-    };
+      return () => {
+        cancelAnimationFrame(raf);
+        s.dispose();
+      };
+    }
   }, [cardRef, stmtRef]);
 }
