@@ -12,7 +12,7 @@ export function ProgressiveBlur() {
     const el = ref.current!;
     const hero = document.getElementById("hcard");
     const footer = document.querySelector("footer")!;
-    const stages = [...document.querySelectorAll<HTMLElement>(".uxa-st")];
+    const stages = [...document.querySelectorAll<HTMLElement>(".uxa-st, .ucta-st")];
     let off = false;
     return onFrame(({ H, y, moved }) => {
       if (!moved) return;
