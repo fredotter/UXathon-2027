@@ -328,6 +328,12 @@ footer .frow p{color:var(--soft)}
 .uxa{z-index:1}
 @media(max-width:719px){.rail,.mark{display:none}}
 @media (max-width:760px){.uxa .al .tx1{padding-top:28px}.uxa .al .tx2{padding-bottom:28px}}
+@media (max-width:760px){
+  .ucta{margin-top:calc(-1*var(--h,100svh))}
+  .ucta .ucta-st{height:auto;min-height:0;display:flex;flex-direction:column;gap:40px;padding:104px 20px max(28px,env(safe-area-inset-bottom))}
+  .ucta h2,.ucta .act{position:relative;top:auto;right:auto;bottom:auto;left:auto}
+  .ucta .act b{font-size:clamp(16px,4.6vw,21px)}
+}
 /* the Apply card: the summit photo, white type */
 .ucta{height:auto;margin-bottom:var(--in)}
 .ucta .ucta-st{position:relative;color:#fff;background:#3b3550}

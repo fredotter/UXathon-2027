@@ -27,9 +27,9 @@ function useScale(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-/** The next card slides over this pinned one: it steps back and darkens underneath, as the summit did. */
-function stepBack(st: HTMLElement, dim: HTMLElement, s: number, total: number, H: number, reduce: boolean) {
-  const cp = reduce ? 0 : cl((s - (total - 2 * H)) / H);
+/** The next card (`cover` px tall) slides over this pinned one: it steps back and darkens underneath. */
+function stepBack(st: HTMLElement, dim: HTMLElement, s: number, total: number, H: number, cover: number, reduce: boolean) {
+  const cp = reduce ? 0 : cl((s - (total - H - cover)) / cover);
   st.style.transform = cp > 0 ? `scale(${(1 - 0.08 * cp).toFixed(4)})` : "";
   dim.style.opacity = (cp * 0.6).toFixed(3);
 }
@@ -101,7 +101,8 @@ export function About() {
         t.style.opacity = String(d);
         t.style.transform = `translateY(${(1 - d) * 16}px)`;
       });
-      stepBack(st, dim, s, b.height, H, reduce);
+      const next = document.querySelector<HTMLElement>(".ucta");
+      stepBack(st, dim, s, b.height, H, next?.offsetHeight || H, reduce);
     });
     return () => {
       off();
@@ -150,6 +151,15 @@ export function About() {
 export function Climb() {
   const ref = useRef<HTMLElement>(null);
   useScale(ref);
+
+  // On phones the card is only as tall as its content; it overlaps About by exactly its own height.
+  useEffect(() => {
+    const sec = ref.current!;
+    const st = sec.querySelector<HTMLElement>(".ucta-st")!;
+    const ro = new ResizeObserver(() => sec.style.setProperty("--h", `${st.offsetHeight}px`));
+    ro.observe(st);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <section className="ucta" ref={ref} data-name="Apply" data-alt="3000" data-place="Summit" aria-labelledby="ucta-h">
