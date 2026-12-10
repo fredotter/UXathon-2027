@@ -2,14 +2,14 @@
 import { useEffect, useRef } from "react";
 import { snapScroll } from "@/lib/frame";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { cl, NAVIGATION_SPRING, ss } from "@/lib/spring";
+import { cl, paintRise, RISE } from "@/lib/spring";
 import { scheduler } from "@/lib/scheduler";
 
 /**
- * In-page jumps, as in the reference: the nav and the page cut to one solid colour. The
- * destination section's card slides up over it on a spring, exactly as it looks at rest (its
- * photo and colours are never hidden or faded from white). As it lands the cover clears, and once
- * it's nearly gone the nav re-forms over the finished page.
+ * In-page jumps: the nav and the page cut to one solid colour, then the destination card rises
+ * up over it exactly like the hero card on first load (from low on the screen, blurred, settling
+ * on the same spring; see RISE). Its photo and colours are never faded. As it lands the cover
+ * clears, and once it's nearly gone the nav re-forms over the finished page.
  */
 export function PageTransition() {
   const coverRef = useRef<HTMLDivElement>(null);
@@ -17,7 +17,8 @@ export function PageTransition() {
   useEffect(() => {
     const cover = coverRef.current!;
     let motion: ReturnType<typeof scheduler> | undefined;
-    let rising: HTMLElement | undefined;
+    // the section lifted above the cover, and the card inside it that actually moves
+    let rising: { scene: HTMLElement; card: HTMLElement; position: boolean } | undefined;
 
     const paintCover = (o: number) => {
       const v = cl(o);
@@ -27,9 +28,10 @@ export function PageTransition() {
     // Strip the slide styles so the section renders exactly as it does at rest.
     const release = () => {
       if (!rising) return;
-      rising.classList.remove("rising");
-      rising.style.removeProperty("translate");
-      rising.style.removeProperty("opacity");
+      rising.scene.classList.remove("rising");
+      if (rising.position) rising.scene.style.removeProperty("position");
+      rising.card.style.removeProperty("translate");
+      rising.card.style.removeProperty("filter");
       rising = undefined;
     };
     const cancel = () => {
@@ -80,10 +82,15 @@ export function PageTransition() {
           paintCover(1);
           land(destination());
 
-          // 2. The section's card slides up over it, as it looks at rest.
-          const travel = Math.min(260, innerHeight * 0.32);
-          rising = tgt;
-          tgt.classList.add("rising");
+          // 2. The destination card rises over it like the hero card on first load. Pinned
+          //    sections are reached through a tiny anchor, so lift the section it sits in and
+          //    move its visible card (the sticky stage), never the anchor itself.
+          const scene = tgt.closest<HTMLElement>("section") ?? tgt;
+          const card = scene.querySelector<HTMLElement>("#hcard, .uxa-st, .ucta-st") ?? scene;
+          const position = getComputedStyle(scene).position === "static";
+          if (position) scene.style.position = "relative";
+          scene.classList.add("rising");
+          rising = { scene, card, position };
           let clearing = false;
           // hand the section back only when both the slide and the cover are done
           let pending = 2;
@@ -93,10 +100,9 @@ export function PageTransition() {
             motion = undefined;
           };
           const slide = (p: number) => {
-            if (rising !== tgt) return;
-            tgt.style.translate = `0 ${((1 - p) * travel).toFixed(2)}px`;
-            tgt.style.opacity = ss(cl(p * 3)).toFixed(3);
-            if (clearing || p < 0.9) return;
+            if (rising?.card !== card) return;
+            paintRise(card, p);
+            if (clearing || p > 0.1) return;
             clearing = true;
             // 3. As it lands the cover clears; the nav forms once it's nearly gone, so the
             //    frosted nav picks up the final page behind it and never shifts tone.
@@ -122,11 +128,11 @@ export function PageTransition() {
               },
             );
           };
-          slide(0);
-          seq.spring(0, 1, slide, {
-            ...NAVIGATION_SPRING,
+          slide(1);
+          seq.spring(1, 0, slide, {
+            ...RISE.spring,
             done: () => {
-              slide(1);
+              slide(0);
               finish();
             },
           });

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, type RefObject } from "react";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { cl } from "@/lib/spring";
+import { cl, paintRise, RISE } from "@/lib/spring";
 import { scheduler } from "@/lib/scheduler";
 import { markHeroEntrance } from "@/lib/entrance";
 
@@ -46,8 +46,7 @@ export function useHeroEntrance(cardRef: RefObject<HTMLElement | null>, stmtRef:
         w.style.filter = "blur(8px)";
       });
       [pre0, h1, hact, lead, ...jl].forEach((el) => (el.style.opacity = "0"));
-      card.style.transform = "translateY(70vh)";
-      card.style.filter = "blur(10px)";
+      paintRise(card, 1);
       html.classList.remove("entering");
       markHeroEntrance(); // the nav rolls in after
 
@@ -76,22 +75,14 @@ export function useHeroEntrance(cardRef: RefObject<HTMLElement | null>, stmtRef:
         );
 
       const raf = requestAnimationFrame(() =>
-        s.spring(
-          1,
-          0,
-          (p) => {
-            card.style.transform = `translateY(${(p * 70).toFixed(2)}vh)`;
-            card.style.filter = p > 0.01 ? `blur(${Math.max(0, p * 10).toFixed(1)}px)` : "";
+        // the same rise every in-page jump uses (RISE in lib/spring)
+        s.spring(1, 0, (p) => paintRise(card, p), {
+          ...RISE.spring,
+          done: () => {
+            card.style.translate = "";
+            card.style.filter = "";
           },
-          {
-            k: 120,
-            c: 17,
-            done: () => {
-              card.style.transform = "";
-              card.style.filter = "";
-            },
-          },
-        ),
+        }),
       );
 
       // The statement reads in order: "... industry judges", then the judges' company logos roll

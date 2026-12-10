@@ -7,6 +7,15 @@ export const ss = (t: number) => t * t * (3 - 2 * t);
 
 export const NAVIGATION_SPRING = { k: 225, c: 23 };
 
+/** The card rise: the hero card on first load, and every in-page jump's destination card. It
+ *  starts this far down the screen (vh), blurred by this much (px), and settles on this spring. */
+export const RISE = { vh: 70, blur: 10, spring: { k: 120, c: 17 } };
+/** Paints one frame of the rise; p runs 1 (low, blurred) to 0 (at rest). */
+export function paintRise(el: HTMLElement, p: number) {
+  el.style.translate = `0 ${(p * RISE.vh).toFixed(2)}vh`;
+  el.style.filter = p > 0.01 ? `blur(${Math.max(0, p * RISE.blur).toFixed(1)}px)` : "";
+}
+
 export type SpringOptions = { k?: number; c?: number; velocity?: number; done?: () => void };
 
 /**

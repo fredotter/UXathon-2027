@@ -87,7 +87,6 @@ export function About() {
 
     let targets: Rect[] | null = null;
     let sx0 = 0.5;
-    const reset = () => (targets = null);
     const measure = (): Rect[] => {
       const sr = st.getBoundingClientRect();
       // the stage may be scaled while the next card covers it; measure in its own pixels
@@ -97,8 +96,20 @@ export function About() {
         return { x: (b.left - sr.left) / k, y: (b.top - sr.top) / k, w: b.width / k, h: b.height / k };
       });
     };
-    addEventListener("resize", reset);
-    document.fonts?.ready.then(reset);
+    // each photo box sits exactly on its grid cell; the motion is transform-only on top of that
+    const fit = () => {
+      targets = measure();
+      sx0 = parseFloat(getComputedStyle(sec).getPropertyValue("--sx0")) || 0.5;
+      photos.forEach((p, k) => {
+        const T = targets![k];
+        Object.assign(p.style, { left: `${T.x}px`, top: `${T.y}px`, width: `${T.w}px`, height: `${T.h}px` });
+      });
+    };
+    // The cells change size whenever the text beside them does (fonts loading, labels decoding
+    // in, a resize). Re-fit at once, not on the next scroll frame: the page may be standing still,
+    // and a stale photo box would sit over the text.
+    const cells = new ResizeObserver(fit);
+    [al.children[0], al.children[3]].forEach((c) => cells.observe(c));
 
     const off = onFrame(({ y, sy, H, moved, reduce }) => {
       if (!moved) return;
@@ -113,15 +124,7 @@ export function About() {
         hero.style.visibility = s >= 0 ? "hidden" : "";
       }
       if (s < -H || s > b.height) return;
-      if (!targets) {
-        targets = measure();
-        sx0 = parseFloat(getComputedStyle(sec).getPropertyValue("--sx0")) || 0.5;
-        // each photo sits at its final place; only transform and opacity change after this
-        photos.forEach((p, k) => {
-          const T = targets![k];
-          Object.assign(p.style, { left: `${T.x}px`, top: `${T.y}px`, width: `${T.w}px`, height: `${T.h}px` });
-        });
-      }
+      if (!targets) fit();
 
       // Fallback for browsers without scroll-driven animations. While the card is still sliding, the
       // photos only fade in, already sitting in their corner cells: nothing moves them against the
@@ -138,8 +141,10 @@ export function About() {
         });
       }
 
-      // the words settle in once the photos are most of the way there (the card is pinned by now)
-      const e = reduce ? 1 : cl((s - H * 0.4) / (H * 0.6));
+      // the words settle in once the photos are most of the way there (the card is pinned by now);
+      // on phones they're simply there as the card slides up, like the photos
+      const phone = innerWidth <= 760;
+      const e = reduce || phone ? 1 : cl((s - H * 0.4) / (H * 0.6));
       txs.forEach((t, i) => {
         const d = ez((e - i * 0.15) / 0.7);
         t.style.opacity = String(d);
@@ -150,7 +155,7 @@ export function About() {
     });
     return () => {
       off();
-      removeEventListener("resize", reset);
+      cells.disconnect();
       shade?.remove();
     };
   }, []);
@@ -164,11 +169,6 @@ export function About() {
             <div className="t1">
               <Dec>What is UXathon?</Dec>
               <h2 id="uxa-h">Team up and take one design challenge from first idea to final pitch.</h2>
-            </div>
-            <div className="partner">
-              <Dec>In partnership with</Dec>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/logos/thinkingbox.png" alt="Thinkingbox" width={319} height={64} />
             </div>
           </div>
           <div className="tx tx2">
@@ -206,7 +206,8 @@ export function About() {
         </div>
         <div className="udim" />
       </div>
-      <div className="uanchor" id="about" style={{ top: "110vh" }} />
+      {/* where a jump to About lands (CSS): on desktop once the photos have grown in */}
+      <div className="uanchor" id="about" />
     </section>
   );
 }
