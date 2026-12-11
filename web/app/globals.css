@@ -386,6 +386,4 @@ footer .frow nav{margin-right:auto}
 @media (max-width:760px){.uxa{--sx0:1}}
 @media (prefers-reduced-motion:reduce){.uxa .uph{opacity:1;transform:none;animation:none!important}.uxa .uph .uimg{transform:none;animation:none!important}}
 /* "See what you get": a soft light halo keeps it readable over sky, cloud and grass */
-.hin .tlink{text-shadow:0 0 2px rgba(250,250,246,.95),0 0 10px rgba(250,250,246,.9),0 0 22px rgba(250,250,246,.7)}
-.hin .tlink u{border-bottom-width:2px;box-shadow:0 2px 6px -1px rgba(250,250,246,.9)}
-.hin .tlink i{background:rgba(250,250,246,.7);box-shadow:0 0 12px rgba(250,250,246,.85)}
+.hin .tlink{text-shadow:0 0 1px rgba(250,250,246,.7),0 0 8px rgba(250,250,246,.55)}
