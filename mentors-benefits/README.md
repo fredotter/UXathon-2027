@@ -6,7 +6,7 @@ Two sections joined into one pinned scroll scene:
 2. **The handoff:** the last mentor card glides to the centre, flips over into the forest photo and grows to fill the section.
 3. **What UXathon gives you:** that photo becomes the first of four panels (mentors, team, feedback, takeaways). Each photo wipes up over the last, and its line graphic draws as you scroll. The last photo closes to a small card.
 
-This branch adds only these two sections. It doesn't change `index.html` or `web/`.
+The judges section in `judges/` follows this one. Neither changes `index.html` or `web/`.
 
 ## Files
 
@@ -16,7 +16,7 @@ This branch adds only these two sections. It doesn't change `index.html` or `web
 | `mentors-benefits/mentors-benefits.css` | The styles. Every class starts with `mb-`. |
 | `mentors-benefits/mentors-benefits.js` | The script, with no dependencies. Load it after the markup. |
 | `mentors-benefits/assets/` | The four panel photos, plus sample mentor portraits in `people/`. |
-| `mentors-benefits-demo.html` | A demo page with both sections. |
+| `sections-demo.html` | A demo page with these sections and the judges. |
 
 ## Try it
 
@@ -24,7 +24,7 @@ This branch adds only these two sections. It doesn't change `index.html` or `web
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/mentors-benefits-demo.html.
+Then open http://localhost:8000/sections-demo.html.
 
 ## Add it to a page
 
