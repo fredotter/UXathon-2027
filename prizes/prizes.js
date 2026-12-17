@@ -19,7 +19,7 @@ const NARROW={w:1233,h:1543,run:1800,path:[[572,1177],[692,1100],[432,1012],[692
 
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const root=$('#prizes'),stage=root.querySelector('.pz-stage'),card=$('#pzCard'),scene=$('#pzScene'),front=$('#pzFront'),word=$('#pzWord'),trail=$('#pzTrail'),line=trail.firstElementChild,summit=$('#pzSummit'),intro=$('#pzIntro'),cue=$('#pzCue');
+const root=$('#prizes'),stage=root.querySelector('.pz-stage'),card=$('#pzCard'),scene=$('#pzScene'),front=$('#pzFront'),word=$('#pzWord'),trail=$('#pzTrail'),lines=[...trail.children],stages=[...root.querySelectorAll('.pz-stage-img')],peak=$('#pzPeak'),cloud=$('#pzCloud'),summit=$('#pzSummit'),intro=$('#pzIntro'),cue=$('#pzCue');
 $('#pzStops').innerHTML=STOPS.map(s=>`<li class="pz-stop"><div class="pz-tag"><b>${s.name}</b><span>${s.prize}</span></div></li>`).join('');
 $('#pzTop').innerHTML=`${TOP.label}<b>${TOP.name}</b>${TOP.prize}`;
 $('#pzPool').innerHTML=`${POOL.label}<b>${POOL.amount}</b>`;
@@ -38,7 +38,7 @@ function build(){
   [scene,front].forEach(e=>{e.style.width=w+'px';e.style.height=h+'px'});card.classList.toggle('pz-narrow',C===NARROW);
   ox=clamp(W/2-C.mid*s,W-w,0);offA=clamp(C.start*H-C.from*s,H-h,0);offB=clamp(C.end*H-ty*s,H-h,0);
   pts=along(C.path);
-  trail.setAttribute('viewBox',`0 0 ${w} ${h}`);line.setAttribute('points',[C.path[0],...pts,C.path[C.path.length-1]].map(([x,y])=>x*s+','+y*s).join(' '));
+  trail.setAttribute('viewBox',`0 0 ${w} ${h}`);lines.forEach(l=>l.setAttribute('points',[C.path[0],...pts,C.path[C.path.length-1]].map(([x,y])=>x*s+','+y*s).join(' ')));
   stops.forEach((el,i)=>{const [x,y]=pts[i];el.style.left=x*s+'px';el.style.top=y*s+'px';el.classList.toggle('pz-left',(x<C.mid)===!!C.out)});
   summit.style.left=tx*s+'px';summit.style.top=ty*s+'px';
   summit.style.setProperty('--lead',Math.min(600*s,W-(tx*s+ox)-10-(C===WIDE?56:20))+'px');
@@ -50,10 +50,19 @@ function paint(){
   scene.style.transform=front.style.transform=`translate3d(${ox}px,${off.toFixed(1)}px,0)`;
   trail.style.clipPath=`inset(${Math.max(0,(y-6)*s)}px 0 0 0)`;
   stops.forEach((el,i)=>{const sy=pts[i][1];el.classList.toggle('pz-on',sy>=y-20&&!(won&&sy*s+off>C.hide*H))});
-  card.classList.toggle('pz-won',won);
-  word.style.opacity=clamp((p-.5)/.35);word.style.transform=`translateY(${(1-p)*160}px)`;
-  const f=C===NARROW?11:4;                                                      /* on phones the headline clears before the first tag */
+  card.classList.toggle('pz-won',won);clear(p);
+  word.style.opacity=clamp((p-.58)/.27);word.style.transform=`translateY(${(1-p)*160}px)`;
+  const f=C===NARROW?11:6;                                                      /* the headline clears before a tag reaches it */
   intro.style.opacity=clamp(1-p*f);intro.style.transform=`translateY(${-p*80}px)`;cue.style.opacity=clamp(1-p*f*2);
+}
+/* un-streaking: each clearer photo fades in over the streakier one, then the sharp peak, then the streaks go and leave the clean sky */
+const CLEAR=[[-1,0],[.04,.24],[.24,.44]],SHARP=[.42,.6],GONE=[.6,.7];
+const part=(p,[a,b])=>clamp((p-a)/(b-a)),show=(el,o)=>{el.style.opacity=o.toFixed(3);el.style.visibility=o<.003?'hidden':'inherit'};
+function clear(p){
+  const gone=1-part(p,GONE),away=part(p,[.6,1]);
+  stages.forEach((el,i)=>{const next=CLEAR[i+1];show(el,next&&p>=next[1]?0:i===2?part(p,CLEAR[i])*gone:part(p,CLEAR[i]))});
+  show(peak,part(p,SHARP));
+  cloud.style.opacity=mix(1,.35,away).toFixed(3);cloud.style.transform=`translateX(${-away*16}%)`;   /* the cloud blows off the summit */
 }
 const target=()=>clamp(-root.getBoundingClientRect().top/C.run);
 function tick(now){const dt=last?Math.min((now-last)/1000,1/30):1/60;last=now;const t=target(),k=90,c=2*Math.sqrt(k)*.7;

@@ -12,6 +12,12 @@ Design source: the "UXathon 2027 — Prizes hi-fi" canvas.
 
 `sections-demo.html` in the repo root shows it running. Every class starts with `pz-`, and the section links as `#prizes`. It needs the Geist font and no libraries.
 
+## The photo
+
+The mountain un-streaks as you climb. `stage-1` to `stage-3.webp` go from most streaked to nearly clear, then `peak.webp` (2061 px wide, with `peak-1200.webp` for smaller screens) fades in fully sharp. `sky.webp` and `cloud.webp` sit behind it, and the cloud blows off the summit at the end. All of them line up pixel for pixel, so replace them as a set. The timing is in `CLEAR`, `SHARP` and `GONE` in `prizes.js`.
+
+In the original photo a cloud hides the right side of the tip. That small corner of `peak.webp` is retouched with rock from the same photo. Source file name: phillip-gow-Rawu5ijSBEk-unsplash.
+
 ## Still placeholder
 
 - Four award names, every prize, and the total prize pool: edit `STOPS`, `TOP` and `POOL` at the top of `prizes.js`. Adding or removing stops re-spaces the trail.

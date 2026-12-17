@@ -3,11 +3,15 @@
   <div class="pz-stage">
     <section class="pz-card" id="pzCard" aria-labelledby="pzH">
       <div class="pz-scene" id="pzScene">
-        <img class="pz-layer" src="prizes/assets/peak.webp" alt="A snow-covered peak under a streaked blue sky">
-        <img class="pz-layer pz-sky" src="prizes/assets/sky.webp" alt="">
+        <img class="pz-layer" src="prizes/assets/sky.webp" alt="">
+        <div class="pz-layer pz-clouds"><img class="pz-layer" id="pzCloud" src="prizes/assets/cloud.webp" alt=""></div>
+        <!-- most streaked to clearest; scrolling fades each into the next, then into the sharp peak -->
+        <img class="pz-layer pz-stage-img" src="prizes/assets/stage-1.webp" alt="">
+        <img class="pz-layer pz-stage-img" src="prizes/assets/stage-2.webp" alt="">
+        <img class="pz-layer pz-stage-img" src="prizes/assets/stage-3.webp" alt="">
         <div class="pz-word" id="pzWord" aria-hidden="true">Prizes</div>
-        <img class="pz-layer" src="prizes/assets/peak-cutout.webp" alt="">
-        <svg class="pz-trail" id="pzTrail" aria-hidden="true"><polyline fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
+        <img class="pz-layer" id="pzPeak" src="prizes/assets/peak.webp" srcset="prizes/assets/peak-1200.webp 1200w, prizes/assets/peak.webp 2061w" sizes="(max-width:719px) 1240px, 100vw" alt="A sunlit, snow-covered peak under a clear blue sky">
+        <svg class="pz-trail" id="pzTrail" aria-hidden="true"><polyline fill="none" opacity=".6" stroke="#14305E" stroke-width="4.6" stroke-dasharray="2 7" stroke-linecap="round"/><polyline fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
       </div>
       <!-- tags sit in their own layer, above the bottom shade, so they stay readable -->
       <div class="pz-scene pz-front" id="pzFront">
