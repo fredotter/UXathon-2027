@@ -1,0 +1,69 @@
+/* Prizes: a pinned climb. One damped spring follows the scroll; it tilts the view up the mountain and draws the trail. */
+(()=>{
+/* ---------- PLACEHOLDERS: fill in names and prizes, in climbing order (lowest first). ---------- */
+const STOPS=[
+ {name:'[Award name]',prize:'[Prize]'},
+ {name:'[Award name]',prize:'[Prize]'},
+ {name:'[Award name]',prize:'[Prize]'},
+ {name:'[Award name]',prize:'[Prize]'},
+ {name:'People’s choice',prize:'[Prize]'},
+ {name:'Best visual design',prize:'[Prize]'},
+ {name:'Best research',prize:'[Prize]'}];
+const TOP={label:'Top prize',name:'Best overall',prize:'[Prize]'};
+const POOL={label:'Total prize pool',amount:'[$X,XXX]'};
+
+/* ---------- The scene, in photo units. Each path runs from the trailhead, past one point per stop, to the summit.
+   wide: tags point outwards. narrow: tags point inwards, so they fit a phone. ---------- */
+const WIDE={w:1424,h:1782,run:2000,path:[[762,1321],[940,1219],[381,1092],[965,965],[419,838],[914,737],[508,635],[762,546],[648,277]],mid:673,out:1,from:1361,start:1.065,end:.28,word:89,wordSize:.1685,hide:.88};
+const NARROW={w:1233,h:1543,run:1800,path:[[572,1177],[692,1100],[432,1012],[692,924],[440,836],[682,748],[451,660],[638,550],[561,240]],mid:561,out:0,from:1217,start:.862,end:.216,word:150,wordSize:.275,hide:.72};
+
+const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=$('#prizes'),stage=root.querySelector('.pz-stage'),card=$('#pzCard'),scene=$('#pzScene'),front=$('#pzFront'),word=$('#pzWord'),trail=$('#pzTrail'),line=trail.firstElementChild,summit=$('#pzSummit'),intro=$('#pzIntro'),cue=$('#pzCue');
+$('#pzStops').innerHTML=STOPS.map(s=>`<li class="pz-stop"><div class="pz-tag"><b>${s.name}</b><span>${s.prize}</span></div></li>`).join('');
+$('#pzTop').innerHTML=`${TOP.label}<b>${TOP.name}</b>${TOP.prize}`;
+$('#pzPool').innerHTML=`${POOL.label}<b>${POOL.amount}</b>`;
+const stops=[...$('#pzStops').children];
+
+/* with more or fewer stops than the drawn path, spread them evenly along it */
+function along(path){const body=path.slice(1,-1),n=STOPS.length;if(n===body.length)return body;
+  return STOPS.map((_,i)=>{const t=n<2?0:i/(n-1)*(body.length-1),k=Math.min(body.length-2,Math.floor(t)),f=t-k;return [mix(body[k][0],body[k+1][0],f),mix(body[k][1],body[k+1][1],f)]})}
+
+let C=WIDE,s=1,W=0,H=0,ox=0,offA=0,offB=0,pts=[],pos=0,vel=0,raf=0,last=0;
+function build(){
+  W=card.clientWidth;H=card.clientHeight;
+  s=Math.max(W/WIDE.w,H*1.6/WIDE.h);C=584*s+2*190<=W?WIDE:NARROW;             /* wide only if its tags fit on both sides */
+  if(C===NARROW)s=Math.max(H/832,Math.min(W/378,1.35),W/NARROW.w);
+  const w=C.w*s,h=C.h*s,[tx,ty]=C.path[C.path.length-1];
+  [scene,front].forEach(e=>{e.style.width=w+'px';e.style.height=h+'px'});card.classList.toggle('pz-narrow',C===NARROW);
+  ox=clamp(W/2-C.mid*s,W-w,0);offA=clamp(C.start*H-C.from*s,H-h,0);offB=clamp(C.end*H-ty*s,H-h,0);
+  pts=along(C.path);
+  trail.setAttribute('viewBox',`0 0 ${w} ${h}`);line.setAttribute('points',[C.path[0],...pts,C.path[C.path.length-1]].map(([x,y])=>x*s+','+y*s).join(' '));
+  stops.forEach((el,i)=>{const [x,y]=pts[i];el.style.left=x*s+'px';el.style.top=y*s+'px';el.classList.toggle('pz-left',(x<C.mid)===!!C.out)});
+  summit.style.left=tx*s+'px';summit.style.top=ty*s+'px';
+  summit.style.setProperty('--lead',Math.min(600*s,W-(tx*s+ox)-10-(C===WIDE?56:20))+'px');
+  Object.assign(word.style,{left:-ox+'px',width:W+'px',top:C.word*s+'px',fontSize:Math.min(W*C.wordSize,C===NARROW?105*s:1e4)+'px'});
+  root.style.height=C.run+H*.25+stage.clientHeight+'px';                       /* a short hold at the summit */
+}
+function paint(){
+  const p=pos,off=mix(offA,offB,p),ty=C.path[C.path.length-1][1],y=mix(C.from,ty-40,clamp(p*1.15)),won=ty>=y-30;
+  scene.style.transform=front.style.transform=`translate3d(${ox}px,${off.toFixed(1)}px,0)`;
+  trail.style.clipPath=`inset(${Math.max(0,(y-6)*s)}px 0 0 0)`;
+  stops.forEach((el,i)=>{const sy=pts[i][1];el.classList.toggle('pz-on',sy>=y-20&&!(won&&sy*s+off>C.hide*H))});
+  card.classList.toggle('pz-won',won);
+  word.style.opacity=clamp((p-.5)/.35);word.style.transform=`translateY(${(1-p)*160}px)`;
+  const f=C===NARROW?11:4;                                                      /* on phones the headline clears before the first tag */
+  intro.style.opacity=clamp(1-p*f);intro.style.transform=`translateY(${-p*80}px)`;cue.style.opacity=clamp(1-p*f*2);
+}
+const target=()=>clamp(-root.getBoundingClientRect().top/C.run);
+function tick(now){const dt=last?Math.min((now-last)/1000,1/30):1/60;last=now;const t=target(),k=90,c=2*Math.sqrt(k)*.7;
+  vel+=(k*(t-pos)-c*vel)*dt;pos+=vel*dt;
+  if(Math.abs(t-pos)<.0004&&Math.abs(vel)<.0004){pos=t;vel=0;raf=0;paint();return}
+  paint();raf=requestAnimationFrame(tick)}
+function onScroll(){const t=target();if(t===pos&&!raf)return;if(reduce){pos=t;paint();return}if(!raf){last=0;raf=requestAnimationFrame(tick)}}
+const rebuild=()=>{build();pos=target();vel=0;paint()};
+addEventListener('resize',rebuild);addEventListener('scroll',onScroll,{passive:true});
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){card.classList.add('pz-rise');o.disconnect()}}),{threshold:.15}).observe(stage);
+new IntersectionObserver(es=>card.classList.toggle('pz-live',es.some(e=>e.isIntersecting))).observe(root);
+rebuild();
+})();

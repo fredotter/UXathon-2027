@@ -1,0 +1,60 @@
+/* Prizes. Every class starts with pz- so nothing clashes with the page. */
+.pz{--pz-spring:cubic-bezier(.34,1.32,.64,1);position:relative;height:320vh;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pz *,.pz *::before,.pz *::after{box-sizing:border-box}
+.pz h2,.pz p,.pz ul{margin:0;padding:0}
+.pz-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.pz-card{position:absolute;inset:8px;border-radius:16px;overflow:hidden;background:#1E4A86;color:#fff}
+.pz-card.pz-rise{animation:pz-rise 1s var(--pz-spring)}
+@keyframes pz-rise{from{transform:translateY(70px);filter:blur(10px);opacity:.4}}
+.pz-card::before,.pz-card::after{content:"";position:absolute;z-index:1;left:0;right:0;pointer-events:none}
+.pz-card::before{top:0;height:140px;background:linear-gradient(rgba(14,30,60,.35),rgba(14,30,60,0))}
+.pz-card::after{bottom:0;height:42%;background:linear-gradient(rgba(12,24,48,0),rgba(12,24,48,.72))}
+
+.pz-scene{position:absolute;left:0;top:0;will-change:transform}
+.pz-front{z-index:2}
+.pz-layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* a second copy of the sky only, drifting behind the peak */
+.pz-sky{left:-3%;width:106%;opacity:.45;animation:pz-drift 22s ease-in-out infinite alternate;animation-play-state:paused}
+.pz-live .pz-sky{animation-play-state:running}
+@keyframes pz-drift{to{transform:translateX(-4%)}}
+.pz-word{position:absolute;text-align:center;font-weight:500;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
+.pz-trail{position:absolute;inset:0;width:100%;height:100%}
+
+.pz-stops{list-style:none}
+.pz-stop{position:absolute;width:0;height:0}
+.pz-stop::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#325DC4;border:2px solid #fff;box-shadow:0 0 0 4px rgba(50,93,196,.28);transform:scale(0);transition:transform .7s var(--pz-spring)}
+.pz-tag{position:absolute;top:-26px;left:20px;padding:10px 14px;border-radius:12px;background:rgba(250,250,246,.94);box-shadow:0 8px 24px rgba(10,20,40,.18);white-space:nowrap;color:#141712;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .4s,transform .8s var(--pz-spring)}
+.pz-left .pz-tag{left:auto;right:20px}
+.pz-tag b{display:block;font-size:15px;font-weight:500;line-height:20px;letter-spacing:-.01em}
+.pz-tag span{display:block;font-size:13px;line-height:18px;color:#4A5148}
+.pz-on::before{transform:none}.pz-on .pz-tag{opacity:1;transform:none}
+
+.pz-summit{position:absolute;width:0;height:0}
+.pz-summit>*{position:absolute}
+.pz-pole{left:-1px;top:-30px;width:2px;height:30px;background:#fff;transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--pz-spring)}
+.pz-flag{left:1px;top:-30px;width:18px;height:12px;background:#325DC4;transform:scaleX(0);transform-origin:left;transition:transform .6s var(--pz-spring) .25s}
+.pz-lead{left:10px;top:0;width:var(--lead);height:1.5px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1) .35s}
+.pz-top{right:calc(-10px - var(--lead));bottom:12px;text-align:right;white-space:nowrap;font-size:15px;line-height:20px;text-shadow:0 1px 14px rgba(10,20,40,.45);opacity:0;transform:translateY(10px);transition:opacity .5s .6s,transform .8s var(--pz-spring) .6s}
+.pz-top b{display:block;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.pz-hubbo{left:8px;top:10px;width:44px;height:55px;border-radius:12px;background:rgba(250,250,246,.92);color:#141712;display:flex;align-items:center;justify-content:center;font-size:11px;opacity:0;transform:scale(.6);transition:opacity .4s .45s,transform .8s var(--pz-spring) .45s}
+.pz-won .pz-summit>*{opacity:1;transform:none}
+
+.pz-intro,.pz-pool{position:absolute;z-index:3;bottom:48px}
+.pz-intro{left:56px;max-width:560px}
+.pz h2{font-size:clamp(44px,4.5vw,64px);font-weight:500;letter-spacing:-.05em;line-height:.98}
+.pz-intro p{margin-top:18px;font-size:15px}
+.pz-pool{right:56px;text-align:right;font-size:15px;opacity:0;transform:translateY(24px);transition:opacity .4s,transform .9s var(--pz-spring)}
+.pz-pool b{display:block;margin-top:4px;font-size:48px;font-weight:500;letter-spacing:-.04em;line-height:1.1}
+.pz-won .pz-pool{opacity:1;transform:none;transition-delay:.5s}
+
+/* narrow scene: the top prize sits under its line, and Hubbo stands on the peak */
+.pz-narrow .pz-top{bottom:auto;top:10px}.pz-narrow .pz-hubbo{left:-22px;top:14px}
+
+@media (max-width:719px){
+.pz-intro{left:20px;right:20px;bottom:24px}.pz h2{font-size:36px;letter-spacing:-.045em;line-height:1}.pz-intro p{margin-top:12px;font-size:14px}
+.pz-pool{left:20px;right:auto;bottom:24px;text-align:left;font-size:14px}.pz-pool b{margin-top:2px;font-size:32px}
+.pz-tag{padding:8px 12px}.pz-tag b{font-size:14px}.pz-tag span{font-size:12px;line-height:16px}
+.pz-top{font-size:13px;line-height:17px}.pz-top b{font-size:20px}
+.pz-narrow .pz-hubbo{left:-18px;width:36px;height:44px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){.pz-card.pz-rise,.pz-sky{animation:none}.pz *,.pz *::before{transition:none!important}}
