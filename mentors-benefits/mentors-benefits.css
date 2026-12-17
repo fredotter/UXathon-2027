@@ -1,0 +1,70 @@
+/* Mentors → What UXathon gives you. Every class starts with mb- so nothing clashes with the page. */
+.mb{--mb-ease:cubic-bezier(.22,1,.36,1);position:relative;height:1200vh;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mb *,.mb *::before,.mb *::after{box-sizing:border-box}
+.mb h2,.mb h3,.mb p{margin:0}
+.mb-anchor{position:absolute;top:0;left:0;width:1px;height:1px}
+.mb-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* ---------- mentors ---------- */
+.mb-mentors{position:absolute;inset:8px;border-radius:16px;overflow:hidden;color:#F2F2EC;background:radial-gradient(ellipse 60% 50% at 50% 45%,#1E3127 0%,#13201A 55%,#0D1611 100%)}
+.mb-mentors.mb-rise{animation:mb-rise 1s cubic-bezier(.34,1.32,.64,1)}
+@keyframes mb-rise{from{transform:translateY(70px);filter:blur(10px);opacity:.4}}
+.mb-space{position:absolute;inset:0;perspective:900px;perspective-origin:50% 46%}
+.mb-cam{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d}
+.mb-card{all:unset;box-sizing:border-box;position:absolute;left:-125px;top:-160px;width:250px;height:320px;border-radius:12px;overflow:hidden;cursor:pointer;background:#22352A;will-change:transform}
+.mb-card img,.mb-face>img#mbLast{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.mb-card:focus-visible{outline:2px solid #DCE7EC;outline-offset:3px}
+.mb-info{position:absolute;inset:0;opacity:0;background:#F2F2EC;color:#141712;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;text-align:left}
+.mb-info small{display:flex;align-items:center;gap:8px;font-size:13px;color:#4A5148}
+.mb-info small::before{content:"";width:7px;height:7px;background:#325DC4}
+.mb-info b{font-size:24px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.mb-info span{font-size:14px;line-height:1.45;color:#3A4138}
+.mb-card.mb-on .mb-info,.mb-card:focus-visible .mb-info{opacity:1}
+@media (hover:hover){.mb-card:hover .mb-info{opacity:1}}
+.mb-ui{position:absolute;inset:0;pointer-events:none}
+.mb-ui h2{position:absolute;left:64px;top:56px;font-size:64px;font-weight:500;letter-spacing:-.05em;line-height:1}
+.mb-foot{position:absolute;left:64px;right:64px;bottom:40px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px;color:#A8B49A}
+.mb-hint::before{content:"Scroll to travel. Hover a card to meet the mentor."}
+.mb-bar{position:relative;flex:none;width:180px;height:2px;border-radius:2px;background:rgba(242,242,236,.18);overflow:hidden}
+.mb-bar i{position:absolute;inset:0;background:#F2F2EC;transform-origin:left;transform:scaleX(0)}
+
+/* the last card: glides to the centre, flips, and grows to fill the section */
+.mb-fin{position:absolute;z-index:4;transform:translate(-50%,-50%);perspective:1100px;pointer-events:none;visibility:hidden}
+.mb-fin-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.mb-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mb-back{background:#22352A;transform:rotateY(180deg)}
+#mbBack{position:absolute;max-width:none}
+.mb-lead{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(19,32,26,.2) 0%,rgba(19,32,26,0) 40%,rgba(19,32,26,.65) 100%)}
+.mb-lead>*{position:absolute;left:32px;right:32px;bottom:32px;font-size:clamp(44px,4.8vw,68px);font-weight:500;letter-spacing:-.05em;line-height:1;color:#FAFAFA;text-wrap:balance}
+
+/* ---------- what UXathon gives you ---------- */
+.mb-gives{position:absolute;inset:8px;overflow:hidden;color:#FAFAFA;visibility:hidden;clip-path:inset(0 round 16px)}
+.mb-layer{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#13201A}
+.mb-layer>img{position:absolute;display:block;max-width:none;will-change:transform}
+.mb-layer::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 75% at 0% 100%,rgba(13,22,18,.78),rgba(13,22,18,0) 75%),linear-gradient(0deg,rgba(13,22,18,.4),rgba(13,22,18,0) 45%),linear-gradient(var(--tint),var(--tint));mix-blend-mode:multiply;opacity:var(--veil,0)}
+.mb-viz{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible}
+.mb-viz text{font:500 13px Geist,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.mb-viz .mb-cap{text-anchor:start;fill:#FAFAFA}
+.mb-viz [data-pop]{transform-box:fill-box;transform-origin:center;opacity:0}
+.mb-text{position:absolute;z-index:1;left:32px;bottom:32px;width:min(560px,calc(100% - 96px))}
+.mb-text h3{overflow:hidden;padding-bottom:.12em;font-size:clamp(34px,4.2vw,60px);font-weight:400;letter-spacing:-.045em;line-height:1.04;color:rgba(250,250,250,.74)}
+.mb-text h3 b{font-weight:500;color:#FAFAFA}
+.mb-text h3 span{display:block;text-wrap:balance;transform:translateY(112%);transition:transform .45s var(--mb-ease)}
+.mb-text p{margin-top:8px;max-width:360px;font-size:15px;line-height:1.45;color:rgba(250,250,250,.88);opacity:0;transition:opacity .25s}
+.mb-layer.mb-on h3 span{transform:none;transition-duration:.9s}
+.mb-layer.mb-on p{opacity:1;transition:opacity .7s .2s}
+.mb-prog{position:absolute;z-index:2;right:28px;top:50%;width:1px;height:112px;margin-top:-56px;background:rgba(250,250,250,.35);opacity:0;transition:opacity .3s}
+.mb-prog i{position:absolute;inset:0 -.5px;background:#FAFAFA;transform-origin:top;transform:scaleY(0)}
+
+@media (max-width:719px){
+.mb-space{perspective:600px}
+.mb-card{left:-75px;top:-96px;width:150px;height:192px}
+.mb-info{padding:12px;gap:5px}.mb-info small{font-size:11px}.mb-info b{font-size:17px}.mb-info span{font-size:11.5px}
+.mb-ui h2{left:20px;top:72px;font-size:40px}
+.mb-foot{left:20px;right:20px;bottom:24px;font-size:13px}.mb-bar{width:72px}
+.mb-hint::before{content:"Scroll to travel. Tap a card to meet the mentor."}
+.mb-text{left:20px;bottom:24px;width:calc(100% - 56px)}
+.mb-lead>*{left:20px;right:20px;bottom:24px}
+.mb-prog{right:14px}
+}
+@media (prefers-reduced-motion:reduce){.mb-mentors.mb-rise{animation:none}.mb-text h3 span,.mb-text p,.mb-prog{transition:none!important}}
