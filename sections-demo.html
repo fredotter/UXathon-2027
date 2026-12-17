@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UXathon 2027 sections</title>
-<meta name="claude:search" content="Preview of three joined sections for the UXathon 2027 site: scroll through a 3D trail of sample mentor cards, the last card flips into What UXathon gives you, four full-photo panels with animated line graphics, then a list of sample judges opens row by row.">
+<meta name="claude:search" content="Preview of four joined sections for the UXathon 2027 site: scroll through a 3D trail of sample mentor cards, the last card flips into What UXathon gives you, four full-photo panels with animated line graphics, then a list of sample judges opens row by row, then a sponsors card with a mountain photo and a logo grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="mentors-benefits/mentors-benefits.css">
 <link rel="stylesheet" href="judges/judges.css">
+<link rel="stylesheet" href="sponsors/sponsors.css">
 <style>
 body{margin:0;font:16px/1.5 Geist,system-ui,sans-serif;background:#F2F2EC;color:#141712;overflow-x:clip}
 .demo{min-height:60vh;display:grid;place-items:center;text-align:center;padding:24px}
@@ -62,8 +63,29 @@ body{margin:0;font:16px/1.5 Geist,system-ui,sans-serif;background:#F2F2EC;color:
     <div class="jd-rows" id="jdRows"></div>
   </section>
 </div>
+<!-- Sponsors: photo on top, logo grid below. To add a logo, replace a sp-slot span with an img like the first three; --h is its height in pixels. -->
+<div class="sp" id="sponsors">
+  <section class="sp-card" id="spCard" aria-labelledby="spH">
+    <div class="sp-photo"><img src="sponsors/assets/snow-ridge.webp" alt="Golden light on a snowy ridge above a glacial lake"></div>
+    <div class="sp-head">
+      <p class="sp-label" aria-hidden="true">Sponsors</p>
+      <h2 id="spH">Meet the sponsors who make UXathon possible.</h2>
+    </div>
+    <ul class="sp-grid">
+      <li><img src="sponsors/assets/lovable.png" alt="Lovable" width="880" height="160" style="--h:38"></li>
+      <li><img src="sponsors/assets/elevenlabs.png" alt="ElevenLabs" width="1234" height="160" style="--h:32"></li>
+      <li><img src="sponsors/assets/ubc-sac.png" alt="UBC Student Alumni Council" width="342" height="160" style="--h:61"></li>
+      <li><span class="sp-slot">Sponsor 4</span></li>
+      <li><span class="sp-slot">Sponsor 5</span></li>
+      <li><span class="sp-slot">Sponsor 6</span></li>
+      <li><span class="sp-slot">Sponsor 7</span></li>
+      <li><span class="sp-slot">Sponsor 8</span></li>
+    </ul>
+  </section>
+</div>
 <div class="demo"><p>The next section of the page starts here.</p></div>
 <script src="mentors-benefits/mentors-benefits.js"></script>
 <script src="judges/judges.js"></script>
+<script src="sponsors/sponsors.js"></script>
 </body>
 </html>
