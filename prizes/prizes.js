@@ -14,8 +14,8 @@ const POOL={label:'Total prize pool',amount:'[$X,XXX]'};
 
 /* ---------- The scene, in photo units. Each path runs from the trailhead, past one point per stop, to the summit.
    wide: tags point outwards. narrow: tags point inwards, so they fit a phone. ---------- */
-const WIDE={w:1424,h:1782,run:2000,path:[[762,1321],[940,1219],[381,1092],[965,965],[419,838],[914,737],[508,635],[762,546],[648,277]],mid:673,out:1,from:1361,start:1.065,end:.28,word:89,wordSize:.1685,hide:.88};
-const NARROW={w:1233,h:1543,run:1800,path:[[572,1177],[692,1100],[432,1012],[692,924],[440,836],[682,748],[451,660],[638,550],[561,240]],mid:561,out:0,from:1217,start:.862,end:.216,word:150,wordSize:.275,hide:.72};
+const WIDE={w:1424,h:1782,run:2000,path:[[762,1321],[940,1219],[381,1092],[965,965],[419,838],[914,737],[508,635],[762,546],[648,277]],mid:673,out:1,from:1361,start:.78,end:.28,word:89,wordSize:.1685,hide:.88};
+const NARROW={w:1233,h:1543,run:1800,path:[[572,1177],[692,1100],[432,1012],[692,924],[440,836],[682,748],[451,660],[638,550],[561,240]],mid:561,out:0,from:1217,start:.72,end:.216,word:150,wordSize:.275,hide:.72};
 
 /* extra scrolling before the climb starts and after the summit, as a share of the card's height */
 const HOLD_IN=.35,HOLD_OUT=.6;
@@ -39,7 +39,7 @@ function build(){
   if(C===NARROW)s=Math.max(H/832,Math.min(W/378,1.35),W/NARROW.w);
   const w=C.w*s,h=C.h*s,[tx,ty]=C.path[C.path.length-1];
   [scene,front].forEach(e=>{e.style.width=w+'px';e.style.height=h+'px'});card.classList.toggle('pz-narrow',C===NARROW);
-  ox=clamp(W/2-C.mid*s,W-w,0);offA=clamp(C.start*H-C.from*s,H-h,0);offB=clamp(C.end*H-ty*s,H-h,0);
+  ox=clamp(W/2-C.mid*s,W-w,0);offA=clamp(Math.min(C.start*H,H-250)-C.path[1][1]*s,H-h,0);offB=clamp(C.end*H-ty*s,H-h,0);
   pts=along(C.path);
   trail.setAttribute('viewBox',`0 0 ${w} ${h}`);lines.forEach(l=>l.setAttribute('points',[C.path[0],...pts,C.path[C.path.length-1]].map(([x,y])=>x*s+','+y*s).join(' ')));
   stops.forEach((el,i)=>{const [x,y]=pts[i];el.style.left=x*s+'px';el.style.top=y*s+'px';el.classList.toggle('pz-left',(x<C.mid)===!!C.out)});
@@ -52,7 +52,8 @@ function paint(){
   const p=pos,off=mix(offA,offB,p),ty=C.path[C.path.length-1][1],y=mix(C.from,ty-40,clamp(p*1.15)),won=ty>=y-30;
   scene.style.transform=front.style.transform=`translate3d(${ox}px,${off.toFixed(1)}px,0)`;
   trail.style.clipPath=`inset(${Math.max(0,(y-6)*s)}px 0 0 0)`;
-  stops.forEach((el,i)=>{const sy=pts[i][1];el.classList.toggle('pz-on',sy>=y-20&&!(won&&sy*s+off>C.hide*H))});
+  /* a tag shows once the trail reaches it, and fades before the bottom edge can cut it off */
+  stops.forEach((el,i)=>{const sy=pts[i][1];el.classList.toggle('pz-on',sy>=y-20&&sy*s+off<H-48&&!(won&&sy*s+off>C.hide*H))});
   card.classList.toggle('pz-won',won);clear(p);
   word.style.opacity=clamp((p-.58)/.27);word.style.transform=`translateY(${(1-p)*160}px)`;
   const f=C===NARROW?11:6;                                                      /* the headline clears before a tag reaches it */
