@@ -1,6 +1,6 @@
 # Prizes
 
-A pinned climb up a snowy peak. Scrolling tilts the view up, draws the trail and shows one prize at a time. At the summit the flag opens, Hubbo appears, and "Best overall" and the prize pool land.
+A pinned climb up a snowy peak. Scrolling tilts the view up, draws the trail as one smooth line, led by a blue dot, and shows one prize at a time. At the summit the flag opens, Hubbo appears, and "Best overall" and the prize pool land.
 
 Design source: the "UXathon 2027 — Prizes hi-fi" canvas.
 

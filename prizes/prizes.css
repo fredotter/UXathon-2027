@@ -18,7 +18,8 @@
 .pz-live .pz-clouds{animation-play-state:running}
 @keyframes pz-drift{to{transform:translateX(-1.5%)}}
 .pz-word{position:absolute;text-align:center;font-weight:500;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
-.pz-trail{position:absolute;inset:0;width:100%;height:100%}
+.pz-trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pz-trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 .pz-stops{list-style:none}
 .pz-stop{position:absolute;width:0;height:0}

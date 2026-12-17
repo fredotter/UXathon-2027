@@ -22,7 +22,7 @@ const HOLD_IN=.35,HOLD_OUT=.6;
 
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const root=$('#prizes'),stage=root.querySelector('.pz-stage'),card=$('#pzCard'),scene=$('#pzScene'),front=$('#pzFront'),word=$('#pzWord'),trail=$('#pzTrail'),lines=[...trail.children],stages=[...root.querySelectorAll('.pz-stage-img')],peak=$('#pzPeak'),cloud=$('#pzCloud'),summit=$('#pzSummit'),intro=$('#pzIntro'),cue=$('#pzCue');
+const root=$('#prizes'),stage=root.querySelector('.pz-stage'),card=$('#pzCard'),scene=$('#pzScene'),front=$('#pzFront'),word=$('#pzWord'),trail=$('#pzTrail'),lines=[...trail.querySelectorAll('path')],tip=trail.querySelector('circle'),stages=[...root.querySelectorAll('.pz-stage-img')],peak=$('#pzPeak'),cloud=$('#pzCloud'),summit=$('#pzSummit'),intro=$('#pzIntro'),cue=$('#pzCue');
 $('#pzStops').innerHTML=STOPS.map(s=>`<li class="pz-stop"><div class="pz-tag"><b>${s.name}</b><span>${s.prize}</span></div></li>`).join('');
 $('#pzTop').innerHTML=`${TOP.label}<b>${TOP.name}</b>${TOP.prize}`;
 $('#pzPool').innerHTML=`${POOL.label}<b>${POOL.amount}</b>`;
@@ -32,7 +32,7 @@ const stops=[...$('#pzStops').children];
 function along(path){const body=path.slice(1,-1),n=STOPS.length;if(n===body.length)return body;
   return STOPS.map((_,i)=>{const t=n<2?0:i/(n-1)*(body.length-1),k=Math.min(body.length-2,Math.floor(t)),f=t-k;return [mix(body[k][0],body[k+1][0],f),mix(body[k][1],body[k+1][1],f)]})}
 
-let C=WIDE,s=1,W=0,H=0,ox=0,offA=0,offB=0,pts=[],pos=0,vel=0,raf=0,last=0;
+let C=WIDE,s=1,W=0,H=0,ox=0,offA=0,offB=0,pts=[],keys=[],pos=0,vel=0,raf=0,last=0;
 function build(){
   W=card.clientWidth;H=card.clientHeight;
   s=Math.max(W/WIDE.w,H*1.6/WIDE.h);C=584*s+2*190<=W?WIDE:NARROW;             /* wide only if its tags fit on both sides */
@@ -41,19 +41,38 @@ function build(){
   [scene,front].forEach(e=>{e.style.width=w+'px';e.style.height=h+'px'});card.classList.toggle('pz-narrow',C===NARROW);
   ox=clamp(W/2-C.mid*s,W-w,0);offA=clamp(Math.min(C.start*H,H-250)-C.path[1][1]*s,H-h,0);offB=clamp(C.end*H-ty*s,H-h,0);
   pts=along(C.path);
-  trail.setAttribute('viewBox',`0 0 ${w} ${h}`);lines.forEach(l=>l.setAttribute('points',[C.path[0],...pts,C.path[C.path.length-1]].map(([x,y])=>x*s+','+y*s).join(' ')));
+  trail.setAttribute('viewBox',`0 0 ${w} ${h}`);drawPath(ty);
   stops.forEach((el,i)=>{const [x,y]=pts[i];el.style.left=x*s+'px';el.style.top=y*s+'px';el.classList.toggle('pz-left',(x<C.mid)===!!C.out)});
   summit.style.left=tx*s+'px';summit.style.top=ty*s+'px';
   summit.style.setProperty('--lead',Math.min(600*s,W-(tx*s+ox)-10-(C===WIDE?56:20))+'px');
   Object.assign(word.style,{left:-ox+'px',width:W+'px',top:C.word*s+'px',fontSize:Math.min(W*C.wordSize,C===NARROW?105*s:1e4)+'px'});
   root.style.height=C.run+H*(HOLD_IN+HOLD_OUT)+stage.clientHeight+'px';
 }
+/* The trail: one smooth line of switchbacks. Every turn is upright at its stop, so the curves join without corners.
+   keys pairs each stop's place on the climb (p) with the length of line that reaches it. */
+function drawPath(ty){
+  const all=[C.path[0],...pts,C.path[C.path.length-1]],at=y=>(C.from-y)/(C.from-ty+40)/1.15,L=lines[1];let d='';
+  keys=all.map(([x,y],i)=>{const X=x*s,Y=y*s;
+    if(!i)d=`M${X} ${Y}`;else{const [a,b]=all[i-1],m=(b*s+Y)/2;d+=`C${a*s} ${m} ${X} ${m} ${X} ${Y}`}
+    L.setAttribute('d',d);return {p:i?at(y):0,len:i?L.getTotalLength():0}});
+  lines[0].setAttribute('d',d);const end=keys[keys.length-1].len;lines.forEach(l=>l.setAttribute('stroke-dasharray',end+' '+(end+20)));
+  /* a speed at each stop that keeps the line moving steadily through the turn */
+  const v=keys.slice(1).map((k,i)=>(k.len-keys[i].len)/(k.p-keys[i].p));
+  keys.forEach((k,i)=>{const q=v[i-1],r=v[i];k.v=q&&r?2*q*r/(q+r):q||r});
+}
+function lengthAt(p){
+  const n=keys.length-1;if(p<=0)return 0;if(p>=keys[n].p)return keys[n].len;
+  let i=0;while(p>keys[i+1].p)i++;
+  const a=keys[i],b=keys[i+1],h=b.p-a.p,t=(p-a.p)/h,u=1-t;
+  return u*u*(1+2*t)*a.len+t*u*u*h*a.v+t*t*(3-2*t)*b.len-t*t*u*h*b.v;
+}
 function paint(){
-  const p=pos,off=mix(offA,offB,p),ty=C.path[C.path.length-1][1],y=mix(C.from,ty-40,clamp(p*1.15)),won=ty>=y-30;
+  const p=pos,off=mix(offA,offB,p),len=lengthAt(p),end=keys[keys.length-1],won=len>=end.len-2;
   scene.style.transform=front.style.transform=`translate3d(${ox}px,${off.toFixed(1)}px,0)`;
-  trail.style.clipPath=`inset(${Math.max(0,(y-6)*s)}px 0 0 0)`;
+  lines.forEach(l=>{l.setAttribute('stroke-dashoffset',(end.len-len).toFixed(1));l.style.opacity=len>1?1:0});
+  const dot=lines[1].getPointAtLength(len);tip.setAttribute('transform',`translate(${dot.x.toFixed(1)} ${dot.y.toFixed(1)})`);tip.style.opacity=len>1&&!won?1:0;
   /* a tag shows once the trail reaches it, and fades before the bottom edge can cut it off */
-  stops.forEach((el,i)=>{const sy=pts[i][1];el.classList.toggle('pz-on',sy>=y-20&&sy*s+off<H-48&&!(won&&sy*s+off>C.hide*H))});
+  stops.forEach((el,i)=>{const sy=pts[i][1];el.classList.toggle('pz-on',len>=keys[i+1].len-8&&sy*s+off<H-48&&!(won&&sy*s+off>C.hide*H))});
   card.classList.toggle('pz-won',won);clear(p);
   word.style.opacity=clamp((p-.58)/.27);word.style.transform=`translateY(${(1-p)*160}px)`;
   const f=C===NARROW?11:6;                                                      /* the headline clears before a tag reaches it */
