@@ -25,6 +25,7 @@ In the original photo a cloud hides the right side of the tip. That small corner
 
 ## Behaviour
 
+- The section holds still for a moment on the way in and at the summit: `HOLD_IN` and `HOLD_OUT` in `prizes.js`.
 - Two layouts: prize tags point outwards on wide screens and inwards on phones and tablets.
 - On phones and tablets, tags low on the screen clear at the summit to make room for the prize pool.
 - With reduced motion on, scrolling still climbs, with no springs, drift or entrance.

@@ -17,6 +17,9 @@ const POOL={label:'Total prize pool',amount:'[$X,XXX]'};
 const WIDE={w:1424,h:1782,run:2000,path:[[762,1321],[940,1219],[381,1092],[965,965],[419,838],[914,737],[508,635],[762,546],[648,277]],mid:673,out:1,from:1361,start:1.065,end:.28,word:89,wordSize:.1685,hide:.88};
 const NARROW={w:1233,h:1543,run:1800,path:[[572,1177],[692,1100],[432,1012],[692,924],[440,836],[682,748],[451,660],[638,550],[561,240]],mid:561,out:0,from:1217,start:.862,end:.216,word:150,wordSize:.275,hide:.72};
 
+/* extra scrolling before the climb starts and after the summit, as a share of the card's height */
+const HOLD_IN=.35,HOLD_OUT=.6;
+
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root=$('#prizes'),stage=root.querySelector('.pz-stage'),card=$('#pzCard'),scene=$('#pzScene'),front=$('#pzFront'),word=$('#pzWord'),trail=$('#pzTrail'),lines=[...trail.children],stages=[...root.querySelectorAll('.pz-stage-img')],peak=$('#pzPeak'),cloud=$('#pzCloud'),summit=$('#pzSummit'),intro=$('#pzIntro'),cue=$('#pzCue');
@@ -43,7 +46,7 @@ function build(){
   summit.style.left=tx*s+'px';summit.style.top=ty*s+'px';
   summit.style.setProperty('--lead',Math.min(600*s,W-(tx*s+ox)-10-(C===WIDE?56:20))+'px');
   Object.assign(word.style,{left:-ox+'px',width:W+'px',top:C.word*s+'px',fontSize:Math.min(W*C.wordSize,C===NARROW?105*s:1e4)+'px'});
-  root.style.height=C.run+H*.25+stage.clientHeight+'px';                       /* a short hold at the summit */
+  root.style.height=C.run+H*(HOLD_IN+HOLD_OUT)+stage.clientHeight+'px';
 }
 function paint(){
   const p=pos,off=mix(offA,offB,p),ty=C.path[C.path.length-1][1],y=mix(C.from,ty-40,clamp(p*1.15)),won=ty>=y-30;
@@ -64,7 +67,7 @@ function clear(p){
   show(peak,part(p,SHARP));
   cloud.style.opacity=mix(1,.35,away).toFixed(3);cloud.style.transform=`translateX(${-away*16}%)`;   /* the cloud blows off the summit */
 }
-const target=()=>clamp(-root.getBoundingClientRect().top/C.run);
+const target=()=>clamp((-root.getBoundingClientRect().top-H*HOLD_IN)/C.run);
 function tick(now){const dt=last?Math.min((now-last)/1000,1/30):1/60;last=now;const t=target(),k=90,c=2*Math.sqrt(k)*.7;
   vel+=(k*(t-pos)-c*vel)*dt;pos+=vel*dt;
   if(Math.abs(t-pos)<.0004&&Math.abs(vel)<.0004){pos=t;vel=0;raf=0;paint();return}
