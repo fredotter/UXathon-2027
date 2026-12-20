@@ -1,0 +1,62 @@
+/* Awards. Every class starts with aw- so nothing clashes with the page. --u is one design pixel, set by awards.js. */
+.aw{position:relative;height:1000vh;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.aw *,.aw *::before,.aw *::after{box-sizing:border-box}
+.aw h2,.aw h3,.aw p,.aw ul{margin:0;padding:0}
+.aw-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.aw-bg{position:absolute;inset:8px;border-radius:16px;overflow:hidden;background:linear-gradient(#22384A,#1C2F3E 55%,#15242F);color:#FAFAFA}
+.aw-rise{animation:aw-rise 1s cubic-bezier(.34,1.32,.64,1)}
+@keyframes aw-rise{from{transform:translateY(70px);filter:blur(10px);opacity:.4}}
+
+/* the streaky sky: a seamless strip sliding sideways, with a softer, faster one over it */
+.aw-sky{position:absolute;left:0;top:-4%;height:108%;aspect-ratio:9.6;background:url(assets/sky.webp) 0 0/25% 100% repeat-x;animation:aw-flow 110s linear infinite}
+.aw-sky2{top:-12%;height:134%;mix-blend-mode:screen;opacity:.16;animation:aw-flow 70s linear infinite,aw-glow 14s ease-in-out infinite alternate}
+.aw-bg::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(28,47,62,.1),rgba(21,36,47,.5))}
+@keyframes aw-flow{to{transform:translateX(-25%)}}
+@keyframes aw-glow{to{opacity:.36}}
+
+.aw-head{position:absolute;z-index:3;left:calc(56*var(--u));top:calc(96*var(--u))}
+.aw h2{font-size:calc(76*var(--u));font-weight:500;letter-spacing:-.05em;line-height:.95}
+.aw-head p{margin-top:calc(12*var(--u));font-size:clamp(14px,calc(17*var(--u)),20px);line-height:1.5;color:#E6ECF0}
+.aw-track{position:absolute;inset:0;z-index:2;list-style:none}
+.aw-card{position:absolute;left:50%;top:50%;width:calc(360*var(--u));height:calc(504*var(--u));margin:calc(-232*var(--u)) 0 0 calc(-180*var(--u));padding:calc(24*var(--u));border-radius:16px;display:flex;align-items:flex-end;overflow:hidden;transform-origin:50% 100%;box-shadow:0 2px 6px rgba(10,8,20,.14),0 30px 60px -18px rgba(10,8,20,.6)}
+.aw-card::after{content:"";position:absolute;inset:0;background:url(assets/grain.webp) 0 0/256px;mix-blend-mode:multiply;opacity:.16;pointer-events:none}
+.aw h3{position:relative;font-size:calc(52*var(--u));font-weight:500;letter-spacing:-.05em;line-height:.94}
+.aw .aw-long h3{font-size:calc(40*var(--u))}
+.aw-mark{position:absolute;top:calc(24*var(--u));right:calc(24*var(--u));width:20px;height:20px}
+.aw-art{position:absolute;top:2%;left:-24%;width:148%;height:100%;-webkit-mask-image:linear-gradient(#000 62%,transparent 88%);mask-image:linear-gradient(#000 62%,transparent 88%)}
+
+/* each line draws itself in as its card lands: --d runs from 0 to 1 */
+.aw-art [pathLength]{stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--d,1))}
+.aw-fx,.aw-nodraw{opacity:var(--d,1)}
+/* only the card in focus moves, and only while the section is on screen */
+.aw-art *{animation-play-state:paused!important}
+.aw-live .aw-on .aw-art *{animation-play-state:running!important}
+.aw-bg:not(.aw-live) .aw-sky{animation-play-state:paused}
+.aw-a-mesh{transform-origin:50% 100%;animation:aw-breathe 9s ease-in-out infinite alternate}
+.aw-a-ring{transform-origin:250px 230px;animation:aw-breathe 5s ease-in-out infinite alternate}
+.aw-a-dot{animation:aw-walk 16s linear infinite}
+.aw-a-sun{animation:aw-lift 5s linear infinite}
+.aw-a-rope{transform-origin:50% 0;animation:aw-sway 4s ease-in-out infinite alternate}
+.aw-a-wave{animation:aw-wave 7s linear infinite}
+.aw-a-pine{transform-origin:50% 100%;animation:aw-lean 6s ease-in-out infinite alternate}
+.aw-a-star{animation:aw-twinkle 3s ease-in-out infinite alternate}
+.aw-a-needle{transform-origin:250px 215px;animation:aw-swing 5s ease-in-out infinite alternate}
+.aw-a-flow{animation:aw-dash 6s linear infinite;--to:-48}
+.aw-a-trail{animation:aw-dash 3s linear infinite;--to:-26}
+@keyframes aw-breathe{from{transform:scale(1,.96)}to{transform:scale(1,1.04)}}
+@keyframes aw-walk{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes aw-lift{to{transform:translateY(-11px)}}
+@keyframes aw-sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+@keyframes aw-wave{to{transform:translateX(120px)}}
+@keyframes aw-lean{from{transform:skewX(-2deg)}to{transform:skewX(2deg)}}
+@keyframes aw-twinkle{from{opacity:.25}to{opacity:1}}
+@keyframes aw-swing{from{transform:rotate(-9deg)}to{transform:rotate(7deg)}}
+@keyframes aw-dash{to{stroke-dashoffset:var(--to)}}
+
+@media (max-width:719px){
+.aw-head{left:18px;top:56px}.aw h2{font-size:44px}.aw-head p{margin-top:10px;font-size:15px}
+.aw-card{width:calc(272*var(--u));height:calc(380*var(--u));margin:calc(-150*var(--u)) 0 0 calc(-136*var(--u));padding:calc(18*var(--u))}
+.aw h3{font-size:calc(38*var(--u))}.aw .aw-long h3{font-size:calc(29*var(--u))}
+.aw-mark{top:calc(18*var(--u));right:calc(18*var(--u))}
+}
+@media (prefers-reduced-motion:reduce){.aw-rise,.aw-sky,.aw-art *{animation:none!important}.aw-art [pathLength]{stroke-dashoffset:0}.aw-fx,.aw-nodraw{opacity:1}}

@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UXathon 2027 sections</title>
-<meta name="claude:search" content="Preview of five joined sections for the UXathon 2027 site: scroll through a 3D trail of sample mentor cards, the last card flips into What UXathon gives you, four full-photo panels with animated line graphics, then a list of sample judges opens row by row, then a sponsors card with a mountain photo and a logo grid, and a climb up a snowy peak past each prize to the summit.">
+<meta name="claude:search" content="Preview of six joined sections for the UXathon 2027 site: scroll through a 3D trail of sample mentor cards, the last card flips into What UXathon gives you, four full-photo panels with animated line graphics, then a list of sample judges opens row by row, then a sponsors card with a mountain photo a logo grid, ten award cards with moving line art that glide sideways, and a climb up a snowy peak past each prize to the summit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="mentors-benefits/mentors-benefits.css">
 <link rel="stylesheet" href="judges/judges.css">
 <link rel="stylesheet" href="sponsors/sponsors.css">
+<link rel="stylesheet" href="awards/awards.css">
 <link rel="stylesheet" href="prizes/prizes.css">
 <style>
 body{margin:0;font:16px/1.5 Geist,system-ui,sans-serif;background:#F2F2EC;color:#141712;overflow-x:clip}
@@ -84,6 +85,29 @@ body{margin:0;font:16px/1.5 Geist,system-ui,sans-serif;background:#F2F2EC;color:
     </ul>
   </section>
 </div>
+<!-- Awards. Pinned: scrolling glides the cards sideways, one award per screen. -->
+<div class="aw" id="awards">
+  <div class="aw-stage">
+    <section class="aw-bg" id="awBg" aria-labelledby="awH">
+      <div class="aw-sky" aria-hidden="true"></div>
+      <div class="aw-sky aw-sky2" aria-hidden="true"></div>
+      <div class="aw-head"><h2 id="awH">Awards</h2><p>What the judges will recognize.</p></div>
+      <ul class="aw-track" id="awTrack">
+        <li class="aw-card" data-art="mountain" style="background:#ecebe5;color:#1f2a5c"><h3>1st<br>place</h3></li>
+        <li class="aw-card" data-art="stars" style="background:#e4e2dc;color:#22305e"><h3>2nd<br>place</h3></li>
+        <li class="aw-card" data-art="pines" style="background:#d6dbd8;color:#1f2a5c"><h3>3rd<br>place</h3></li>
+        <li class="aw-card" data-art="contours" style="background:#c9c9c3;color:#2346b4"><h3>Best<br>research</h3></li>
+        <li class="aw-card" data-art="sun" style="background:#e9e3d6;color:#22305e"><h3>Best visual<br>design</h3></li>
+        <li class="aw-card" data-art="ropes" style="background:#ecebe5;color:#2346b4"><h3>People’s<br>choice</h3></li>
+        <li class="aw-card" data-art="waves" style="background:#e4e2dc;color:#22305e"><h3>Best<br>pitch</h3></li>
+        <li class="aw-card aw-long" data-art="river" style="background:#cfd5cf;color:#1d3b2e"><h3>Best beginner-<br>stream team</h3></li>
+        <li class="aw-card aw-long" data-art="map" style="background:#d4d8dc;color:#2346b4"><h3>Best advanced-<br>stream team</h3></li>
+        <li class="aw-card aw-long" data-art="compass" style="background:#ecebe5;color:#1f2a5c"><h3>Best use of<br>sponsor tech</h3></li>
+      </ul>
+      <svg width="0" height="0" aria-hidden="true"><filter id="awStreak" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="0"/></filter></svg>
+    </section>
+  </div>
+</div>
 <!-- Prizes. Pinned: scrolling climbs the trail from the first prize to the summit. -->
 <div class="pz" id="prizes">
   <div class="pz-stage">
@@ -117,6 +141,8 @@ body{margin:0;font:16px/1.5 Geist,system-ui,sans-serif;background:#F2F2EC;color:
 <script src="mentors-benefits/mentors-benefits.js"></script>
 <script src="judges/judges.js"></script>
 <script src="sponsors/sponsors.js"></script>
+<script src="awards/awards-art.js"></script>
+<script src="awards/awards.js"></script>
 <script src="prizes/prizes.js"></script>
 </body>
 </html>
