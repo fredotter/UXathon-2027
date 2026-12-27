@@ -31,6 +31,6 @@ npx vercel --prod  # deploy (project: uxathon-2027)
 ## Swapping in real content
 
 - Apply link: `APPLY_URL` in `lib/content.ts`.
-- Judges, mentors: `lib/content.ts`; portraits go in `assets/photos/people/` (add new names to `scripts/optimize-images.mjs` and `lib/images.ts`).
+- Judges, mentors: `lib/content.ts`; portraits are 480px square WebP files in `public/img/people/`.
 - Partners: `components/sections/Partners.tsx`.
 - Higher-resolution photos: replace the file in `assets/photos/` and add wider widths in both `scripts/optimize-images.mjs` and `lib/images.ts`.

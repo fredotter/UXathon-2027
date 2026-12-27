@@ -131,21 +131,68 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .judges figcaption h3{font-size:14px;line-height:20px}
 .judges figcaption p{font-size:12px;line-height:16px;opacity:.85}
 .face{position:relative;overflow:hidden;aspect-ratio:4/5;background:#cfd0c6}
-/* mentors */
-.mentors{height:400svh;background:#2c3428}
+/* mentors: a pinned card that slides over About; portraits fly toward you up a trail */
+.mentors{position:relative;z-index:2;margin-top:-100svh;height:400svh}
+.mentors .st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);color:#fff;background:#1c2f3e;perspective:900px;box-shadow:0 -12px 40px rgba(20,23,18,.14)}
 .mph{position:absolute;inset:0}
-.mph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,20,12,.55),rgba(14,20,12,.35) 45%,rgba(14,20,12,.6))}
-.mentors .st{position:sticky;top:0;height:100svh;overflow:hidden;perspective:900px}
-.mentors .chap{color:rgba(255,255,255,.75)}
-.mhead{position:absolute;top:calc(var(--top) + var(--L));left:0;right:0;z-index:2}
-.mhead h2{grid-column:1/-1}
+.mph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,30,44,.66),rgba(16,30,44,.38) 40%,rgba(16,30,44,.78))}
+.mentors .chap{margin:0 0 8px;color:rgba(255,255,255,.75)}
+.mhead{position:absolute;top:clamp(20px,4vh,36px);left:var(--gut);right:var(--gutr);z-index:2}
+.mhead h2{margin:0;max-width:16ch;font-size:clamp(28px,min(4.4vw,7vh),56px);font-weight:600;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
 .space{position:absolute;inset:0;transform-style:preserve-3d}
-.mc{--w:clamp(132px,34vw,240px);position:absolute;left:50%;top:54%;width:var(--w);margin:calc(var(--w)*-.625) 0 0 calc(var(--w)*-.5);border-radius:var(--rs);will-change:transform,opacity,filter}
-.mfoot{position:absolute;left:0;right:0;bottom:calc(2*var(--L));z-index:2}
-.mfoot .cap{grid-column:1/-1}
-.mfoot .cap p{font-size:14px;color:rgba(255,255,255,.75)}
-.mfoot .cap h3{font-size:32px;line-height:calc(2*var(--L));font-weight:500;letter-spacing:-.02em}
-.mprog{grid-column:1/-1;height:2px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:var(--L);overflow:hidden}.mprog i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.mc{--w:clamp(132px,min(34vw,30vh),240px);position:absolute;left:50%;top:52%;width:var(--w);margin:calc(var(--w)*-.625) 0 0 calc(var(--w)*-.5);border-radius:var(--rs);will-change:transform,opacity,filter}
+.mfoot{position:absolute;left:var(--gut);right:var(--gutr);bottom:clamp(20px,5vh,48px);z-index:2}
+.mfoot p{margin:0;max-width:none}
+.mfoot .mcount{font-family:var(--mono);font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.mfoot h3{margin:4px 0 0;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:500;letter-spacing:-.02em}
+.mfoot .mrole{margin-top:2px;font-size:15px;line-height:1.4;color:rgba(255,255,255,.8)}
+.mprog{height:2px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:16px;overflow:hidden}.mprog i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+/* what UXathon gives you: a pinned card that slides over Mentors; three photos wipe up, line graphics draw */
+.ugv{position:relative;z-index:3;margin-top:-100svh;height:420svh}
+.ugv .ugv-st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);color:#fafafa;background:#1c2f3e;box-shadow:0 -12px 40px rgba(20,23,18,.14)}
+.glayer{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#1c2f3e}
+.glayer>img{position:absolute;display:block;max-width:none;will-change:transform}
+.glayer::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 75% at 0% 100%,rgba(13,22,28,.78),rgba(13,22,28,0) 75%),linear-gradient(0deg,rgba(13,22,28,.4),rgba(13,22,28,0) 45%),linear-gradient(var(--tint),var(--tint));mix-blend-mode:multiply}
+.gviz{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible}
+.gviz text{font-size:13px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+.gviz .gcap{text-anchor:start;fill:#fafafa}
+.gviz [data-pop]{transform-box:fill-box;transform-origin:center;opacity:0}
+.gtext{position:absolute;z-index:1;left:var(--gut);bottom:clamp(20px,5vh,48px);width:min(560px,calc(100% - 96px))}
+.gtext h3{margin:0;overflow:hidden;padding-bottom:.12em;font-size:clamp(34px,4.2vw,60px);font-weight:400;letter-spacing:-.045em;line-height:1.04;color:rgba(250,250,250,.78)}
+.gtext h3 b{font-weight:500;color:#fafafa}
+.gtext h3 span{display:block;text-wrap:balance;transform:translateY(112%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.gtext p{margin:8px 0 0;max-width:360px;font-size:15px;line-height:1.45;color:rgba(250,250,250,.9);opacity:0;transition:opacity .25s}
+.glayer.on h3 span{transform:none;transition-duration:.9s}
+.glayer.on p{opacity:1;transition:opacity .7s .2s}
+.gprog{position:absolute;z-index:2;right:24px;top:50%;width:1px;height:112px;margin-top:-56px;background:rgba(250,250,250,.35)}
+.gprog i{position:absolute;inset:0 -.5px;background:#fafafa;transform-origin:top;transform:scaleY(0)}
+@media (max-width:760px){.ugv{height:380svh}.ugv .ugv-st{min-height:0}.gtext{left:20px;bottom:24px;width:calc(100% - 56px)}.gprog{right:12px}}
+@media (prefers-reduced-motion:reduce){.gtext h3 span,.gtext p{transition:none!important}}
+/* judges: a pinned card that slides over Mentors */
+.ujd{position:relative;z-index:4;margin-top:-100svh;height:200svh}
+.ujd .ujd-st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(24px,7vh,72px);padding:clamp(20px,4vh,36px) var(--gutr) clamp(20px,5vh,48px) var(--gut);color:var(--uink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line),0 -12px 40px rgba(20,23,18,.10)}
+.ujd .jtop{display:flex;flex-direction:column;gap:8px}
+.ujd .jtop .mono{color:var(--mute)}
+.ujd h2{max-width:18ch;font-size:clamp(28px,min(4.4vw,7vh),56px);font-weight:600;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
+.ujd ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(20px*var(--k))}
+.ujd li{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ujd li img{display:block;width:100%;height:auto;max-height:calc(100svh - var(--top) - 330px);aspect-ratio:1;object-fit:cover;border-radius:var(--rs);background:#cfd0c6}
+.ujd li b{display:block;font-size:clamp(16px,1.5vw,20px);line-height:1.25;font-weight:500;letter-spacing:-.01em}
+.ujd li span{display:block;font-size:14px;line-height:1.4;color:var(--soft)}
+.ujd li span+span{color:var(--mute)}
+@media (max-width:900px){
+  .ujd ul{grid-template-columns:1fr;gap:12px}
+  .ujd li{flex-direction:row;align-items:center;gap:16px}
+  .ujd li img{width:clamp(48px,8vh,64px);max-height:none;flex:none}
+  .ujd li span{font-size:13px;line-height:1.35}
+}
+@media (max-width:760px){
+  .mentors{height:300svh}
+  .mentors .st,.ujd .ujd-st{min-height:0}
+  .ujd .ujd-st{padding:24px 20px max(24px,env(safe-area-inset-bottom))}
+  .mhead{left:20px;right:20px;top:24px}
+  .mfoot{left:20px;right:20px;bottom:24px}
+}
 /* partners */
 .partners h2{grid-column:1/-1}
 .leadp{grid-column:1/-1;position:relative;margin-top:calc(2*var(--L));height:calc(10*var(--L));display:grid;place-items:center;color:#fff;overflow:hidden;border-radius:var(--r);background:#3b4650}
@@ -161,8 +208,11 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .lg svg .f{fill:currentColor;stroke:none}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0s)}.rv.in{opacity:1;transform:none}
 /* summit: one glass award card at a time, sliding along the ridge */
-.awards{height:560svh;background:transparent;clip-path:none;overflow:visible}
-.awards .st{position:sticky;top:0;height:100svh;overflow:hidden;border-radius:var(--r);background:var(--paper);transform-origin:50% 30%;will-change:transform}
+.awards{position:relative;z-index:5;margin-top:-100svh;height:calc((2 + var(--n) * .8) * 100svh)}
+.awards .st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);background:var(--paper);transform-origin:50% 30%;will-change:transform;box-shadow:0 -12px 40px rgba(20,23,18,.14)}
+.awards .pane{width:calc(100vw - 2 * var(--in));padding-top:0}
+.awards .acard{width:min(74vw,360px,calc((100svh - var(--top) - 180px)*.714))}
+@media (max-width:760px){.awards .st{min-height:0}}
 .ridge{position:absolute;inset:0;will-change:transform}
 .shade{position:absolute;inset:0;background:linear-gradient(rgba(20,16,30,.35),rgba(20,16,30,0) 40%,rgba(20,16,30,.35))}
 .awards:not(.photo-ready) .shade{visibility:hidden}
@@ -175,7 +225,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .photo-ready .aintro .chap{color:rgba(255,255,255,.85)}
 .aintro h2{font-size:56px;line-height:calc(3*var(--L));letter-spacing:-.05em}
 .aintro p{margin-top:8px;font-size:20px;font-weight:300}
-.aw{align-items:center}
+.apane{align-items:center}
 /* award cards: printed paper cards. One paper colour, one ink, one engraved image that moves slowly, the award name set big at the foot */
 .acard{position:relative;width:min(74vw,360px,calc((100svh - 220px)*.714));aspect-ratio:5/7;padding:var(--L);display:flex;flex-direction:column;justify-content:flex-end;border-radius:var(--r);overflow:hidden;color:var(--ink);background:var(--paper-c);box-shadow:0 1px 1px rgba(10,8,20,.12),0 2px 6px rgba(10,8,20,.12),0 30px 60px -18px rgba(10,8,20,.6);transform-origin:50% 100%;will-change:transform}
 .acard .art{position:absolute;left:0;right:0;top:0;width:100%;height:68.6%}
@@ -186,6 +236,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
  mix-blend-mode:multiply;opacity:.32}
 .acard .amark{position:absolute;top:var(--L);right:var(--L);width:20px;height:20px;fill:currentColor}
 .acard h3{position:relative;font-size:clamp(38px,10.5vw,52px);line-height:.94;letter-spacing:-.05em;font-weight:500}
+.acard.long h3{font-size:clamp(30px,8.2vw,40px)}
 /* each image moves slowly, like something alive in the landscape */
 .a-r .breathe{transform-origin:258px 206px;animation:breathe 8s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes breathe{to{transform:scale(1.04) rotate(2.5deg)}}
@@ -252,9 +303,9 @@ footer .frow p{color:var(--soft)}
 .entering .w8{opacity:0;filter:blur(8px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- About (pinned card): the grid forms as it arrives. "Your climb" is the next card and slides over it. ---------- */
-.uxa,.ucta{--k:1;--gut:clamp(20px,4vw,calc(40px*var(--k)));--gutr:clamp(20px,6vw,calc(80px*var(--k)));--uink:#13201A;--upaper:#F1F2EC;--alpine:#1C2F3E;--mute:#5B6359;--blue:#325DC4;--mono:var(--font-geist-mono),'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);position:relative;margin:var(--in) var(--in) 0}
-.uxa *,.ucta *{box-sizing:border-box}
-.uxa h2,.uxa p,.ucta h2,.ucta p{margin:0;max-width:none;text-shadow:none}
+.uxa,.ucta,.mentors,.ugv,.ujd{--k:1;--gut:clamp(20px,4vw,calc(40px*var(--k)));--gutr:clamp(20px,6vw,calc(80px*var(--k)));--uink:#13201A;--upaper:#F1F2EC;--alpine:#1C2F3E;--mute:#5B6359;--blue:#325DC4;--mono:var(--font-geist-mono),'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);position:relative;margin:var(--in) var(--in) 0}
+.uxa *,.ucta *,.ujd *{box-sizing:border-box}
+.uxa h2,.uxa p,.ucta h2,.ucta p,.ujd h2,.ujd p{margin:0;max-width:none;text-shadow:none}
 .uxa{height:360svh;--sx0:.5}
 .uxa .uxa-st,.ucta .ucta-st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;overflow:hidden;border-radius:var(--r);transform-origin:50% 30%;will-change:transform}
 .uxa .uxa-st{background:var(--paper);color:var(--uink);box-shadow:inset 0 0 0 1px var(--line),0 -12px 40px rgba(20,23,18,.10)}
@@ -303,10 +354,10 @@ main [tabindex="-1"]:focus{outline:none}
 #about.uanchor{top:110vh}
 @media (max-width:760px){#about.uanchor{top:0}}
 /* "Your climb" card */
-.ucta{z-index:2;margin-top:-100svh;height:250svh}
+.ucta{z-index:7;margin-top:-100svh;height:250svh}
 .ucta .ucta-st{color:var(--alpine);background:#dfe5ea}
 .ucta .ucta-st>img{object-position:center 62%}
-.uxa .mono,.ucta .mono{font-family:var(--mono);font-size:calc(11px*var(--k));line-height:1.5;letter-spacing:.08em;text-transform:uppercase}
+.uxa .mono,.ucta .mono,.ujd .mono{font-family:var(--mono);font-size:calc(11px*var(--k));line-height:1.5;letter-spacing:.08em;text-transform:uppercase}
 @media (max-width:1023px) and (min-width:761px){
   .uxa .al .tx{padding-left:28px;padding-right:28px}
   .uxa .al h2{font-size:clamp(22px,3.4vw,34px)}
@@ -387,3 +438,8 @@ footer .frow nav{margin-right:auto}
 @media (prefers-reduced-motion:reduce){.uxa .uph{opacity:1;transform:none;animation:none!important}.uxa .uph .uimg{transform:none;animation:none!important}}
 /* "See what you get": a soft light halo keeps it readable over sky, cloud and grass */
 .hin .tlink{text-shadow:0 0 1px rgba(250,250,246,.7),0 0 8px rgba(250,250,246,.55)}
+/* Prizes (Sukhraj's section, public/sections/prizes/): pinned below the nav like the other cards,
+   sliding over Awards */
+main .pz{margin-top:-100svh;z-index:6;font-family:var(--font-geist),Geist,system-ui,sans-serif}
+main .pz .pz-stage{top:var(--top);height:calc(100svh - var(--top) - var(--in))}
+main .pz .pz-card{inset:0 var(--in);box-shadow:0 -12px 40px rgba(20,23,18,.14)}

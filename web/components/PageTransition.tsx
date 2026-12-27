@@ -89,7 +89,7 @@ export function PageTransition() {
           //    sections are reached through a tiny anchor, so lift the section it sits in and
           //    move its visible card (the sticky stage), never the anchor itself.
           const scene = tgt.closest<HTMLElement>("section") ?? tgt;
-          const card = scene.querySelector<HTMLElement>("#hcard, .uxa-st, .ucta-st") ?? scene;
+          const card = scene.querySelector<HTMLElement>("#hcard, .uxa-st, .mentors .st, .ugv-st, .ujd-st, .ucta-st") ?? scene;
           const position = getComputedStyle(scene).position === "static";
           if (position) scene.style.position = "relative";
           scene.classList.add("rising");

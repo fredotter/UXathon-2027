@@ -158,8 +158,8 @@ export function About() {
         t.style.opacity = String(d);
         t.style.transform = `translateY(${(1 - d) * 16}px)`;
       });
-      const next = document.querySelector<HTMLElement>(".ucta");
-      stepBack(st, dim, s, b.height, H, next?.offsetHeight || H, reduce);
+      // the next card (Mentors) slides over the last screen of About
+      stepBack(st, dim, s, b.height, H, H, reduce);
     });
     return () => {
       off();

@@ -2,6 +2,7 @@
 import { useEffect, type RefObject } from "react";
 import { box, onFrame } from "@/lib/frame";
 import { cl, ss } from "@/lib/spring";
+import type { Person } from "@/lib/content";
 
 export type TrailPoint = { x: number; y: number; z: number };
 
@@ -23,19 +24,21 @@ type Refs = {
   section: RefObject<HTMLElement | null>;
   space: RefObject<HTMLElement | null>;
   count: RefObject<HTMLElement | null>;
+  name: RefObject<HTMLElement | null>;
   role: RefObject<HTMLElement | null>;
   progress: RefObject<HTMLElement | null>;
 };
 
 /**
- * Pinned 3D trail: portraits fly toward you as you scroll. The caption ("3 of 12", role)
- * follows the portrait nearest the viewer and the bar shows progress through the scene.
+ * Pinned 3D trail: portraits fly toward you as you scroll. The caption ("3 of 10", name, role)
+ * follows the portrait nearest the viewer (name, then role and company) and the bar shows progress through the scene.
  */
-export function useMentorTrail(refs: Refs, points: TrailPoint[], roles: string[]) {
+export function useMentorTrail(refs: Refs, points: TrailPoint[], people: Person[]) {
   useEffect(() => {
     const sec = refs.section.current!,
       cards = [...refs.space.current!.children] as HTMLElement[],
       count = refs.count.current!,
+      name = refs.name.current!,
       role = refs.role.current!,
       bar = refs.progress.current!;
     let shownBest = -1;
@@ -68,9 +71,10 @@ export function useMentorTrail(refs: Refs, points: TrailPoint[], roles: string[]
       if (best !== shownBest) {
         shownBest = best;
         count.textContent = `${best + 1} of ${points.length}`;
-        role.textContent = roles[best];
+        name.textContent = people[best].name;
+        role.textContent = `${people[best].role}, ${people[best].company}`;
       }
       bar.style.transform = `scaleX(${mp.toFixed(3)})`;
     });
-  }, [refs, points, roles]);
+  }, [refs, points, people]);
 }

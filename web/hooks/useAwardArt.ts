@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, type RefObject } from "react";
+import type { Art } from "@/components/awards/live-art";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -41,7 +42,7 @@ function sunArt(g: SVGGElement) {
   };
 }
 
-/** Best overall: the summit as an engraved mesh that turns slowly (80s per turn). */
+/** 1st place: the summit as an engraved mesh that turns slowly (80s per turn). */
 function peakArt(g: SVGGElement, paper: string) {
   const N = 40,
     F = 560,
@@ -83,26 +84,38 @@ function peakArt(g: SVGGElement, paper: string) {
   };
 }
 
+/** Paints an art from live-art.ts, reusing the same paths every frame. */
+function liveArt(g: SVGGElement, art: Art, paper: string) {
+  const ps = paths(g, art(0).length),
+    drawn: string[] = [];
+  return (t: number) =>
+    art(t).forEach((s, i) => {
+      if (drawn[i] === s.d) return; // rock and stones hold still
+      drawn[i] = s.d;
+      ps[i].setAttribute("d", s.d);
+      if (s.paper) ps[i].setAttribute("fill", paper);
+    });
+}
+
+export type LiveCard = { card: string; paper: string; art: Art };
+
 /**
- * Draws the two live award arts. Each advances only while its own card is on screen (the cards
+ * Draws the live award arts. Each advances only while its own card is on screen (the cards
  * step sideways, so usually only one is), never with reduced motion, and at a rate matched to
  * how fast it moves: the mesh turns 4.5° a second, so 20 redraws a second look the same as 60
- * and cost a third; the sun's lines travel faster, so they get 30. With neither card visible
- * the loop stops entirely.
+ * and cost a third; the sun's lines and the water travel faster, so they get 30. With no live
+ * card visible the loop stops entirely. An art is first drawn when its card comes near.
  */
-export function useAwardArt(section: RefObject<HTMLElement | null>, meshPaper: string) {
+export function useAwardArt(section: RefObject<HTMLElement | null>, meshPaper: string, live: LiveCard[]) {
   useEffect(() => {
     const sec = section.current!;
-    if (prefersReducedMotion()) {
-      peakArt(sec.querySelector<SVGGElement>(".a-o .mesh")!, meshPaper)(0);
-      sunArt(sec.querySelector<SVGGElement>(".a-v .sun")!)(0);
-      return;
-    }
+    const group = (sel: string) => sec.querySelector<SVGGElement>(sel)!;
     const arts = [
-      { card: sec.querySelector<HTMLElement>(".a-o")!, paint: peakArt(sec.querySelector<SVGGElement>(".a-o .mesh")!, meshPaper), every: 1 / 20 },
-      { card: sec.querySelector<HTMLElement>(".a-v")!, paint: sunArt(sec.querySelector<SVGGElement>(".a-v .sun")!), every: 1 / 30 },
-    ].map((a) => ({ ...a, visible: false, due: 0 }));
-    arts.forEach((a) => a.paint(0));
+      { card: ".a-o", make: () => peakArt(group(".a-o .mesh"), meshPaper), every: 1 / 20 },
+      { card: ".a-v", make: () => sunArt(group(".a-v .sun")), every: 1 / 30 },
+      ...live.map((l) => ({ card: l.card, make: () => liveArt(group(`${l.card} .live-art`), l.art, l.paper), every: 1 / 30 })),
+    ].map((a) => ({ el: sec.querySelector<HTMLElement>(a.card)!, make: a.make, every: a.every, paint: null as null | ((t: number) => void), visible: false, due: 0 }));
+    const still = prefersReducedMotion();
 
     let t = 0,
       last = 0,
@@ -118,14 +131,26 @@ export function useAwardArt(section: RefObject<HTMLElement | null>, meshPaper: s
         any = true;
         if (t >= a.due) {
           a.due = t + a.every;
-          a.paint(t);
+          a.paint?.(t);
         }
       }
       if (any) raf = requestAnimationFrame(loop);
     };
+    const nearIO = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const a = arts.find((x) => x.el === e.target);
+          if (!a || a.paint || !e.isIntersecting) continue;
+          a.paint = a.make();
+          a.paint(t);
+          nearIO.unobserve(a.el);
+        }
+      },
+      { rootMargin: "100% 100%" },
+    );
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
-        const a = arts.find((x) => x.card === e.target);
+        const a = arts.find((x) => x.el === e.target);
         if (a) a.visible = e.isIntersecting;
       }
       if (!raf && arts.some((a) => a.visible)) {
@@ -133,10 +158,14 @@ export function useAwardArt(section: RefObject<HTMLElement | null>, meshPaper: s
         raf = requestAnimationFrame(loop);
       }
     });
-    arts.forEach((a) => io.observe(a.card));
+    arts.forEach((a) => {
+      nearIO.observe(a.el);
+      if (!still) io.observe(a.el);
+    });
     return () => {
+      nearIO.disconnect();
       io.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [section, meshPaper]);
+  }, [section, meshPaper, live]);
 }

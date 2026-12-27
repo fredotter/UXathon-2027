@@ -31,12 +31,22 @@
 - **Cards entering view** spring up into place.
 - **Day card** scales from .86 to 1 as it scrolls in.
 - **Altitude rail** (right edge) shows only while scrolling and hides 450ms after scrolling stops.
-- **Mentors:** pinned 3D trail of portraits. Caption ("3 of 12", role) and a progress bar update as you scroll.
-- **Awards:** pinned; cards step sideways one per screen with a spring, tilt with scroll velocity, and have progress ticks at the bottom. Card art moves only while the section is on screen:
-  - Best overall: engraved mesh mountain that turns slowly (80s per turn), drawn live in JS.
+- **Card stack:** after About, each section (Mentors, What you get, Judges, Awards, Prizes, Apply) is a card pinned under the nav that slides over the one before it. Photo backgrounds go one way, from green to ice to dawn, never back.
+- **Mentors:** pinned 3D trail of portraits over the glacier photo. Caption ("3 of 10", name, role) and a progress bar update as you scroll.
+- **What you get** (`Gives.tsx`): three pinned panels (team, feedback, what you carry home) with drawn line art that scrubs with the scroll.
+- **Awards:** pinned over the summit photo; ten cards step sideways one per screen with a spring, tilt with scroll velocity, and have progress ticks at the bottom. Card art moves only while the card is on screen. Every art follows the same rules: one real thing from the mountain, drawn large and built only from lines. No outlines or flat fills; light and depth come from line weight, and nearer forms hide farther ones. One paper colour, one ink, one slow motion. No two cards share a subject.
+  - 1st place (Best overall): engraved mesh mountain that turns slowly (80s per turn), drawn live in JS.
+  - 2nd place: an eagle's feather whose barbs part and close.
+  - 3rd place: a cairn; the sun moves around it.
   - Best research: contour lines breathe; a dot walks one contour.
   - Best visual design: sun of horizontal lines that rise and thin out continuously. No horizon line.
   - People's choice: three engraved ropes that sway.
+  - Best pitch: a pitched tent with wind in the cloth.
+  - Best beginner-stream team: a calm stream parting around stones.
+  - Best advanced-stream team: the same water as a waterfall over stone columns.
+  - Best use of sponsor tech: a carabiner that swings while a glint travels round it.
+  - 2nd, 3rd and the last four are drawn live in `components/awards/live-art.ts`.
+- **Prizes:** a climb up one peak past every prize to 1st place at the top (vanilla JS in `public/sections/prizes/`).
 - **About** (pinned card, content from the UXathon 2027 posters): only what the hero and Apply card don't already say: "What is UXathon?" (one heading) and the sponsors (Lovable, UBC Student Alumni Council, ElevenLabs; logos sized to equal visual weight, one row on phones) top right; "What to expect" (Teams, Mentorship, What you gain) bottom left. No dates, deadline or "24 hours" here. Its two photos grow out of their corner cells and drift slowly; thin clouds drift across the second photo's sky, masked off above the ridge (`scripts/sky-mask.mjs`, `scripts/clouds.mjs`). The mono labels decode in.
 - **Apply card** slides over About. One block at the bottom: "Your climb starts January 9.", the deadline, then Apply with a live countdown beside it. A thin strip of trail readouts runs along the top.
 - **Footer:** the UX Hub logo links to the club site, https://www.ubcuxhub.ca/.
@@ -44,4 +54,8 @@
 
 ## Content still to come from Arthur
 
-The Apply URL, real judges, mentors and partners with photos and logos, prizes, and higher-resolution photos. Leave clear placeholders until then.
+The Apply URL, the prizes still marked `[Prize]` and `[$X,XXX]`, confirmation of team size ("Teams of 4"), hero logos that match the real judges, and higher-resolution photos. Leave clear placeholders until then.
+
+## Deploying
+
+Pushing to `main` does not deploy: `web/vercel.json` turns that off while the site is unfinished. Deploy by hand with `npx vercel --prod` from the repo root, or remove that setting to go back to automatic deploys.

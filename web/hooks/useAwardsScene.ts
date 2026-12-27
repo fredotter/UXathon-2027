@@ -5,8 +5,8 @@ import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cl, lerp, ss } from "@/lib/spring";
 
 /**
- * Pinned summit scene. Award cards step sideways one per screen (each step eased, holding
- * in between), swing with scroll speed, and fill the progress ticks. At the end the Apply
+ * Pinned awards scene. Award cards step sideways one per screen (each step eased, holding
+ * in between), swing with scroll speed, and fill the progress ticks. At the end the Prizes
  * card slides over: the pinned summit scales down and darkens underneath it.
  * Also toggles `.live` so card art only moves while the section is on screen.
  */
@@ -45,13 +45,15 @@ export function useAwardsScene(section: RefObject<HTMLElement | null>) {
         trackFor = `${W}x${H}`; // card widths depend only on the viewport
         trackW = track.scrollWidth;
       }
-      const run = b.height - 2 * H,
+      // one step per award; the Prizes card slides over the last screen
+      const n = cards.length,
+        run = b.height - 2 * H,
         ap = cl((sy - b.top) / run),
-        span = Math.max(0, trackW - W);
-      const seg = ap * 4,
-        si = Math.min(3, Math.floor(seg)),
+        span = Math.max(0, trackW - stage.clientWidth);
+      const seg = ap * n,
+        si = Math.min(n - 1, Math.floor(seg)),
         st = reduce ? seg : si + ss(cl((seg - si - 0.3) / 0.4));
-      track.style.transform = `translate3d(${((-st / 4) * span).toFixed(1)}px,0,0)`;
+      track.style.transform = `translate3d(${((-st / n) * span).toFixed(1)}px,0,0)`;
       ridge.style.transform = `scale(1.06) translate3d(${(-ap * 2.5).toFixed(2)}%,0,0)`;
       ticks.forEach((b, i) => (b.style.transform = `scaleX(${cl(st - i).toFixed(3)})`));
       // the cards swing a little as they move, like something carried, then settle upright
