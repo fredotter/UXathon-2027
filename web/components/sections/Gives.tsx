@@ -9,17 +9,17 @@ import { prefersReducedMotion } from "@/lib/reduced-motion";
 const PANELS = [
   {
     src: "/img/gives/team.webp",
-    alt: "A line of hikers crossing a snowfield",
-    tint: "#8C9DC6",
-    viz: "Four hikers picked out as one team of 4",
+    alt: "A steep, snowy rock face above a frozen lake",
+    shade: [0.42, 0.2],
+    viz: "Four climbers on one rope up the ridge, a team of 4",
     lead: "A team",
     rest: " to climb with",
     body: "Take on one design challenge together, from first idea to final pitch.",
   },
   {
     src: "/img/gives/feedback.webp",
-    alt: "A frozen lake below snowy peaks under a wide blue sky",
-    tint: "#9DB0D2",
+    alt: "A snowy glacier valley under a pale evening sky",
+    shade: [0.62, 0.44],
     viz: "Your team goes from first idea to final pitch, then the judges go from your pitch to feedback",
     lead: "Feedback",
     rest: " from industry judges",
@@ -27,9 +27,9 @@ const PANELS = [
   },
   {
     src: "/img/gives/carry.webp",
-    alt: "A lone hiker on a wide snowfield at sunset",
-    tint: "#9FA8D0",
-    viz: "A ring around one hiker, marked with portfolio piece, connections, UX skills, and prizes",
+    alt: "Sunlit peaks above a frozen lake",
+    shade: [0.46, 0.22],
+    viz: "A ring around a summit, marked with portfolio piece, connections, UX skills, and prizes",
     lead: "What you",
     rest: " carry back down",
     body: "A portfolio piece, new connections, sharper UX skills, and a chance at prizes.",
@@ -38,18 +38,27 @@ const PANELS = [
 
 /** at = the spot in the photo (0 to 1) that should sit at `to` in the frame */
 const SHOTS: { at: [number, number]; to: (portrait: boolean) => [number, number] }[] = [
-  { at: [0.55, 0.69], to: (p) => [0.5, p ? 0.52 : 0.46] },
+  { at: [0.518, 0.25], to: (p) => [0.5, p ? 0.27 : 0.27] },
   { at: [0.5, 0.45], to: () => [0.5, 0.45] },
-  { at: [0.5, 0.655], to: (p) => [0.5, p ? 0.43 : 0.42] },
+  { at: [0.55, 0.415], to: (p) => [p ? 0.5 : 0.55, p ? 0.415 : 0.4] },
 ];
+
+/** The ridge's skyline in the team photo (2000 × 1333), from the lowest climber up to the summit. */
+const RIDGE = [
+  [1288, 488], [1264, 474], [1240, 436], [1216, 418], [1192, 400], [1168, 396], [1144, 374], [1120, 356],
+  [1096, 328], [1072, 312], [1048, 286], [1024, 274], [1000, 258], [976, 246], [952, 236],
+  [928, 228], [904, 238], [880, 238], [856, 230], [832, 206], [808, 194], [784, 188],
+];
+/** where the four climbers stand: indexes into RIDGE */
+const CLIMBERS = [0, 7, 14, 21];
 
 type At = (x: number, y: number) => [number, number];
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ez = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function frameShot(im: HTMLImageElement, i: number, w: number, h: number): At {
-  const iw = im.naturalWidth || 928,
-    ih = im.naturalHeight || 1152,
+  const iw = im.naturalWidth || 2000,
+    ih = im.naturalHeight || 1333,
     { at, to } = SHOTS[i],
     [fx, fy] = to(w < h);
   const k = Math.max(w / iw, h / ih, ((1 - fy) * h) / ((1 - at[1]) * ih)),
@@ -77,21 +86,23 @@ function drawings(font: string) {
     return `<g data-pop ${win(a, b)}><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="30" rx="12" fill="${ghost ? "rgba(19,32,26,.5)" : "#FAFAFA"}" ${ghost ? 'stroke="rgba(250,250,250,.5)"' : ""}/><text x="${x}" y="${y + 0.5}" fill="${ghost ? "#FAFAFA" : "#13201A"}">${t}</text></g>`;
   };
   return [
-    // team: one label, four lines, four hikers
+    // team: four climbers on one rope, following the ridge to the summit
     (w: number, h: number, at: At) => {
-      const p = [
-        [460, 782],
-        [486, 783],
-        [525, 785],
-        [570, 790],
-      ]
-        .map(([x, y]) => at(x / 928, y / 1152))
-        .map(([x, y]) => [x, y - 13]);
-      const x = (p[0][0] + p[3][0]) / 2,
-        y = Math.max(110, p[0][1] - Math.min(150, h * 0.2));
+      const p = RIDGE.map(([x, y]) => at(x / 2000, y / 1333)),
+        [tx, ty] = p[10];
       return (
-        p.map(([px, py], i) => line(x, y, px, py, 0.14 + i * 0.15, 0.36 + i * 0.15) + dot(px, py, 0.32 + i * 0.15, 0.42 + i * 0.15, w < 600 ? 4 : 5)).join("") +
-        tag(x, y, "Teams of 4", 0.02, 0.14)
+        CLIMBERS.slice(1)
+          .map((end, i) => {
+            const a = 0.14 + i * 0.24,
+              d = p
+                .slice(CLIMBERS[i], end + 1)
+                .map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`)
+                .join("L");
+            return `<path d="M${d}" fill="none" stroke="#FAFAFA" stroke-width="2" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" data-draw ${win(a, a + 0.22)}/>`;
+          })
+          .join("") +
+        CLIMBERS.map((k, i) => dot(p[k][0], p[k][1], Math.max(0, i * 0.24 + 0.06), i * 0.24 + 0.16, w < 600 ? 6 : 7)).join("") +
+        tag(tx + Math.min(96, w * 0.16), ty - Math.min(64, h * 0.08), "Teams of 4", 0.82, 0.94)
       );
     },
     // judges: idea to pitch, then pitch to feedback
@@ -112,9 +123,9 @@ function drawings(font: string) {
       };
       return row(y, "Your team", "First idea", "Final pitch", 0) + row(y + g, "Industry judges", "Your pitch", "Feedback", 0.5);
     },
-    // takeaways: the ring closes around the hiker and picks up one thing at each stop
+    // takeaways: the ring closes around the summit and picks up one thing at each stop
     (w: number, h: number, at: At) => {
-      const [x, y] = at(0.5, 0.655),
+      const [x, y] = at(0.55, 0.415),
         R = Math.min(150, h * 0.21, w * 0.32);
       return (
         orbit(x, y, R) +
@@ -237,7 +248,7 @@ export function Gives() {
           What UXathon gives you
         </h2>
         {PANELS.map((p) => (
-          <div className="glayer" key={p.src} style={{ ["--tint" as string]: p.tint }}>
+          <div className="glayer" key={p.src} style={{ ["--a" as string]: p.shade[0], ["--b" as string]: p.shade[1] }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
             <svg className="gviz" role="img" aria-label={p.viz} />

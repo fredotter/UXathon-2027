@@ -132,7 +132,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .judges figcaption p{font-size:12px;line-height:16px;opacity:.85}
 .face{position:relative;overflow:hidden;aspect-ratio:4/5;background:#cfd0c6}
 /* mentors: a pinned card that slides over About; portraits fly toward you up a trail */
-.mentors{position:relative;z-index:2;margin-top:-100svh;height:400svh}
+.mentors{position:relative;z-index:2;margin-top:-100svh;height:500svh}
 .mentors .st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);color:#fff;background:#1c2f3e;perspective:900px;box-shadow:0 -12px 40px rgba(20,23,18,.14)}
 .mph{position:absolute;inset:0}
 .mph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,44,82,.74),rgba(14,44,82,.36) 48%,rgba(10,26,46,.76))}
@@ -152,7 +152,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .ugv .ugv-st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);color:#fafafa;background:#1c2f3e;box-shadow:0 -12px 40px rgba(20,23,18,.14)}
 .glayer{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#1c2f3e}
 .glayer>img{position:absolute;display:block;max-width:none;will-change:transform}
-.glayer::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 75% at 0% 100%,rgba(13,22,28,.78),rgba(13,22,28,0) 75%),linear-gradient(0deg,rgba(13,22,28,.4),rgba(13,22,28,0) 45%),linear-gradient(var(--tint),var(--tint));mix-blend-mode:multiply}
+.glayer::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 75% at 0% 100%,rgba(10,26,46,.6),rgba(10,26,46,0) 75%),linear-gradient(rgba(10,50,104,var(--a)),rgba(10,50,104,var(--b)) 52%,rgba(8,28,54,.6))}
 .gviz{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible}
 .gviz text{font-size:13px;font-weight:500;text-anchor:middle;dominant-baseline:central}
 .gviz .gcap{text-anchor:start;fill:#fafafa}
@@ -169,7 +169,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 @media (max-width:760px){.ugv{height:380svh}.ugv .ugv-st{min-height:0}.gtext{left:20px;bottom:24px;width:calc(100% - 56px)}.gprog{right:12px}}
 @media (prefers-reduced-motion:reduce){.gtext h3 span,.gtext p{transition:none!important}}
 /* judges: a pinned card that slides over Mentors */
-.ujd{position:relative;z-index:4;margin-top:-100svh;height:200svh}
+.ujd{position:relative;z-index:4;margin-top:-100svh;height:270svh}
 .ujd .ujd-st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(24px,7vh,72px);padding:clamp(20px,4vh,36px) var(--gutr) clamp(20px,5vh,48px) var(--gut);color:var(--uink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line),0 -12px 40px rgba(20,23,18,.10)}
 .ujd .jtop{display:flex;flex-direction:column;gap:8px}
 .ujd .jtop .mono{color:var(--mute)}
@@ -306,6 +306,8 @@ footer .frow p{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- About (pinned card): the grid forms as it arrives. "Your climb" is the next card and slides over it. ---------- */
 .uxa,.ucta,.mentors,.ugv,.ujd{--k:1;--gut:clamp(20px,4vw,calc(40px*var(--k)));--gutr:clamp(20px,6vw,calc(80px*var(--k)));--uink:#13201A;--upaper:#F1F2EC;--alpine:#1C2F3E;--mute:#5B6359;--blue:#325DC4;--mono:var(--font-geist-mono),'Geist Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);position:relative;margin:var(--in) var(--in) 0}
+/* these three slide over the card before them; their stages carry the side margins */
+.mentors,.ugv,.ujd{margin:-100svh 0 0}
 .uxa *,.ucta *,.ujd *{box-sizing:border-box}
 .uxa h2,.uxa p,.ucta h2,.ucta p,.ujd h2,.ujd p{margin:0;max-width:none;text-shadow:none}
 .uxa{height:360svh;--sx0:.5}
@@ -445,3 +447,5 @@ footer .frow nav{margin-right:auto}
 main .pz{margin-top:-100svh;z-index:6;font-family:var(--font-geist),Geist,system-ui,sans-serif}
 main .pz .pz-stage{top:var(--top);height:calc(100svh - var(--top) - var(--in))}
 main .pz .pz-card{inset:0 var(--in);box-shadow:0 -12px 40px rgba(20,23,18,.14)}
+/* a card the next one has fully covered (CardStack) */
+.passed{opacity:0!important}

@@ -279,7 +279,7 @@ export function Climb() {
           </span>
         </div>
         <div className="cbody">
-          <h2 id="ucta-h">Your climb starts January 9.</h2>
+          <h2 id="ucta-h">Meet us at the summit January&nbsp;9&#8288;–&#8288;10.</h2>
           <p className="cdead">Applications close December 26, 2026 at 11:59 PM PT.</p>
           <div className="crow">
             <ApplyButton />

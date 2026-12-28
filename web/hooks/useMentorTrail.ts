@@ -46,7 +46,7 @@ export function useMentorTrail(refs: Refs, points: TrailPoint[], people: Person[
       if (!moved) return;
       const b = box(sec);
       if (!(sy + H > b.top && sy < b.top + b.height)) return;
-      const mp = cl((sy - b.top) / (b.height - H)),
+      const mp = cl((sy - b.top) / (b.height - 2 * H)), // the next card slides over during the last screen
         cm = mp * (points.length - 1) * TRAIL_GAP + 200,
         out = 1 - ss(cl((mp - 0.86) / 0.12));
       let best = 0,

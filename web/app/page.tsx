@@ -1,4 +1,5 @@
 import { AltitudeRail } from "@/components/AltitudeRail";
+import { CardStack } from "@/components/CardStack";
 import { Nav } from "@/components/Nav";
 import { PageTransition } from "@/components/PageTransition";
 import { ProgressiveBlur } from "@/components/ProgressiveBlur";
@@ -21,6 +22,7 @@ export default function Home() {
       <Nav />
       <PageTransition />
       <ProgressiveBlur />
+      <CardStack />
       <AltitudeRail />
       <main id="main">
         <div className="hstack">
