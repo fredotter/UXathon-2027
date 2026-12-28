@@ -31,10 +31,10 @@
 - **Cards entering view** spring up into place.
 - **Day card** scales from .86 to 1 as it scrolls in.
 - **Altitude rail** (right edge) shows only while scrolling and hides 450ms after scrolling stops.
-- **Card stack:** after About, each section (Mentors, What you get, Judges, Awards, Prizes, Apply) is a card pinned under the nav that slides over the one before it. Photo backgrounds go one way, from green to ice to dawn, never back.
-- **Mentors:** pinned 3D trail of portraits over the glacier photo. Caption ("3 of 10", name, role) and a progress bar update as you scroll.
+- **Card stack:** after About, each section (Mentors, What you get, Judges, Awards, Prizes, Apply) is a card pinned under the nav that slides over the one before it. Photo backgrounds go one way, from green to snow to sunrise, never back.
+- **Mentors:** pinned 3D trail of portraits over the frozen lake photo (an upright shot of the same view on phones). Caption ("3 of 10", name, role) and a progress bar update as you scroll.
 - **What you get** (`Gives.tsx`): three pinned panels (team, feedback, what you carry home) with drawn line art that scrubs with the scroll.
-- **Awards:** pinned over the summit photo; ten cards step sideways one per screen with a spring, tilt with scroll velocity, and have progress ticks at the bottom. Card art moves only while the card is on screen. Every art follows the same rules: one real thing from the mountain, drawn large and built only from lines. No outlines or flat fills; light and depth come from line weight, and nearer forms hide farther ones. One paper colour, one ink, one slow motion. No two cards share a subject.
+- **Awards:** pinned over the sunrise ridge photo; ten cards step sideways one per screen with a spring, tilt with scroll velocity, and have progress ticks at the bottom. Card art moves only while the card is on screen. Every art follows the same rules: one real thing from the mountain, drawn large and built only from lines. No outlines or flat fills; light and depth come from line weight, and nearer forms hide farther ones. One paper colour, one ink, one slow motion. No two cards share a subject.
   - 1st place (Best overall): engraved mesh mountain that turns slowly (80s per turn), drawn live in JS.
   - 2nd place: an eagle's feather whose barbs part and close.
   - 3rd place: a cairn; the sun moves around it.

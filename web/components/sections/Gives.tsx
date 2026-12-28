@@ -18,8 +18,8 @@ const PANELS = [
   },
   {
     src: "/img/gives/feedback.webp",
-    alt: "A snowy mountain ridge in evening light",
-    tint: "#B9AEC6",
+    alt: "A frozen lake below snowy peaks under a wide blue sky",
+    tint: "#9DB0D2",
     viz: "Your team goes from first idea to final pitch, then the judges go from your pitch to feedback",
     lead: "Feedback",
     rest: " from industry judges",

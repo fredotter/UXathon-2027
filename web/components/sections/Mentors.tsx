@@ -23,13 +23,13 @@ export function Mentors() {
   const first = MENTORS[0];
 
   return (
-    <section className="mentors" ref={section} data-alt="1400" data-place="Glacier" data-name="Mentors" aria-labelledby="mh">
+    <section className="mentors" ref={section} data-alt="1400" data-place="Frozen lake" data-name="Mentors" aria-labelledby="mh">
       <div className="st">
         <div className="mph" ref={ridge}>
-          <Photo name="glacier" alt="" position="center 40%" />
+          <Photo name="frozen-lake" tall="frozen-lake-tall" alt="" position="center 60%" sizes="max(100vw, 68vh)" />
         </div>
         <div className="mhead">
-          <p className="chap">Glacier, 1,400 m</p>
+          <p className="chap">Frozen lake, 1,400 m</p>
           <h2 id="mh">Mentors on the trail with you.</h2>
         </div>
         <div className="space" ref={space} aria-hidden="true">

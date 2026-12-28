@@ -16,6 +16,10 @@ const sets = {
   glacier: { file: "glacier.jpg", widths: [640, 1125] },
   summit: { file: "summit.jpg", widths: [640, 1125] },
   trail: { file: "trail.jpg", widths: [640, 1125] },
+  // full-screen film scans behind Mentors (wide, and upright for phones) and Awards
+  "frozen-lake": { file: "frozen-lake.jpg", widths: [828, 1280, 2000], hq: true },
+  "frozen-lake-tall": { file: "frozen-lake-tall.jpg", widths: [828, 1333], hq: true },
+  "sunrise-ridge": { file: "sunrise-ridge.jpg", widths: [828, 1280, 2000], hq: true },
   // About photos: sharp and large, since each fills half a wide screen and drifts slightly zoomed in
   "about-1": { file: "about-1.jpg", widths: [828, 1600, 2400], hq: true },
   "about-2": { file: "about-2.jpg", widths: [828, 1600, 2400], hq: true },

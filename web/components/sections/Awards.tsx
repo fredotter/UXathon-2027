@@ -81,7 +81,7 @@ export function Awards() {
     >
       <div className="st">
         <div className="ridge" ref={ridge}>
-          <Photo name="summit" alt="Snowy summit ridge at sunrise" position="center 60%" />
+          <Photo name="sunrise-ridge" alt="The sun rising behind a dark, snowy ridge above a frozen lake" position="42% 100%" sizes="max(100vw, 150vh)" />
         </div>
         <div className="shade" />
         <div className="atrack">

@@ -135,7 +135,7 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .mentors{position:relative;z-index:2;margin-top:-100svh;height:400svh}
 .mentors .st{position:sticky;top:var(--top);height:calc(100svh - var(--top) - var(--in));min-height:520px;margin:0 var(--in);overflow:hidden;border-radius:var(--r);color:#fff;background:#1c2f3e;perspective:900px;box-shadow:0 -12px 40px rgba(20,23,18,.14)}
 .mph{position:absolute;inset:0}
-.mph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,30,44,.66),rgba(16,30,44,.38) 40%,rgba(16,30,44,.78))}
+.mph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,44,82,.74),rgba(14,44,82,.36) 48%,rgba(10,26,46,.76))}
 .mentors .chap{margin:0 0 8px;color:rgba(255,255,255,.75)}
 .mhead{position:absolute;top:clamp(20px,4vh,36px);left:var(--gut);right:var(--gutr);z-index:2}
 .mhead h2{margin:0;max-width:16ch;font-size:clamp(28px,min(4.4vw,7vh),56px);font-weight:600;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
@@ -214,7 +214,9 @@ nav .brand:hover{background:rgba(20,23,18,.06)}
 .awards .acard{width:min(74vw,360px,calc((100svh - var(--top) - 180px)*.714))}
 @media (max-width:760px){.awards .st{min-height:0}}
 .ridge{position:absolute;inset:0;will-change:transform}
-.shade{position:absolute;inset:0;background:linear-gradient(rgba(20,16,30,.35),rgba(20,16,30,0) 40%,rgba(20,16,30,.35))}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(12,26,46,.3),rgba(12,26,46,0) 40%,rgba(12,26,46,.3) 62%,rgba(8,20,36,.72))}
+/* the intro sits low, over the dark ridge: white text can't be read on the sunrise sky */
+.awards .pane.aintro{justify-content:flex-end;padding-bottom:clamp(64px,11vh,104px)}
 .awards:not(.photo-ready) .shade{visibility:hidden}
 .dim{position:absolute;inset:0;z-index:5;background:#0e0c14;opacity:0;pointer-events:none}
 .atrack{position:absolute;inset:0 auto 0 0;display:flex;will-change:transform}
